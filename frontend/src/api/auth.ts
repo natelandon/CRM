@@ -6,7 +6,7 @@ export const meQueryOptions = queryOptions({
   queryFn: async () => {
     const { data, error, response } = await client.GET('/api/auth/me')
     if (response.status === 401) return null
-    if (error) throw error
+    if (!response.ok) throw error ?? new Error(`Request failed: ${response.status}`)
     return data
   },
 })

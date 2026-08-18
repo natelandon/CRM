@@ -13,6 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as AdminContactsIndexRouteImport } from './routes/admin/contacts/index'
+import { Route as AdminContactsContactIdRouteImport } from './routes/admin/contacts/$contactId'
+import { Route as AdminContactsNewRouteImport } from './routes/admin/contacts/new'
+import { Route as AdminOrganizationsIndexRouteImport } from './routes/admin/organizations/index'
+import { Route as AdminOrganizationsOrganizationIdRouteImport } from './routes/admin/organizations/$organizationId'
+import { Route as AdminOrganizationsNewRouteImport } from './routes/admin/organizations/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,17 +40,60 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminContactsIndexRoute = AdminContactsIndexRouteImport.update({
+  id: '/contacts/',
+  path: '/contacts/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminContactsContactIdRoute = AdminContactsContactIdRouteImport.update({
+  id: '/contacts/$contactId',
+  path: '/contacts/$contactId',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminContactsNewRoute = AdminContactsNewRouteImport.update({
+  id: '/contacts/new',
+  path: '/contacts/new',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminOrganizationsIndexRoute = AdminOrganizationsIndexRouteImport.update({
+  id: '/organizations/',
+  path: '/organizations/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminOrganizationsOrganizationIdRoute =
+  AdminOrganizationsOrganizationIdRouteImport.update({
+    id: '/organizations/$organizationId',
+    path: '/organizations/$organizationId',
+    getParentRoute: () => AdminRouteRoute,
+  } as any)
+const AdminOrganizationsNewRoute = AdminOrganizationsNewRouteImport.update({
+  id: '/organizations/new',
+  path: '/organizations/new',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
+  '/admin/contacts/new': typeof AdminContactsNewRoute
+  '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
+  '/admin/organizations/new': typeof AdminOrganizationsNewRoute
+  '/admin/contacts/': typeof AdminContactsIndexRoute
+  '/admin/organizations/': typeof AdminOrganizationsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
+  '/admin/contacts/new': typeof AdminContactsNewRoute
+  '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
+  '/admin/organizations/new': typeof AdminOrganizationsNewRoute
+  '/admin/contacts': typeof AdminContactsIndexRoute
+  '/admin/organizations': typeof AdminOrganizationsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -52,13 +101,49 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin_/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
+  '/admin/contacts/new': typeof AdminContactsNewRoute
+  '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
+  '/admin/organizations/new': typeof AdminOrganizationsNewRoute
+  '/admin/contacts/': typeof AdminContactsIndexRoute
+  '/admin/organizations/': typeof AdminOrganizationsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/admin/login' | '/admin/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/admin/login'
+    | '/admin/'
+    | '/admin/contacts/$contactId'
+    | '/admin/contacts/new'
+    | '/admin/organizations/$organizationId'
+    | '/admin/organizations/new'
+    | '/admin/contacts/'
+    | '/admin/organizations/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin/login' | '/admin'
-  id: '__root__' | '/' | '/admin' | '/admin_/login' | '/admin/'
+  to:
+    | '/'
+    | '/admin/login'
+    | '/admin'
+    | '/admin/contacts/$contactId'
+    | '/admin/contacts/new'
+    | '/admin/organizations/$organizationId'
+    | '/admin/organizations/new'
+    | '/admin/contacts'
+    | '/admin/organizations'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/admin_/login'
+    | '/admin/'
+    | '/admin/contacts/$contactId'
+    | '/admin/contacts/new'
+    | '/admin/organizations/$organizationId'
+    | '/admin/organizations/new'
+    | '/admin/contacts/'
+    | '/admin/organizations/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -97,15 +182,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/contacts/': {
+      id: '/admin/contacts/'
+      path: '/contacts'
+      fullPath: '/admin/contacts/'
+      preLoaderRoute: typeof AdminContactsIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/contacts/$contactId': {
+      id: '/admin/contacts/$contactId'
+      path: '/contacts/$contactId'
+      fullPath: '/admin/contacts/$contactId'
+      preLoaderRoute: typeof AdminContactsContactIdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/contacts/new': {
+      id: '/admin/contacts/new'
+      path: '/contacts/new'
+      fullPath: '/admin/contacts/new'
+      preLoaderRoute: typeof AdminContactsNewRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/organizations/': {
+      id: '/admin/organizations/'
+      path: '/organizations'
+      fullPath: '/admin/organizations/'
+      preLoaderRoute: typeof AdminOrganizationsIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/organizations/$organizationId': {
+      id: '/admin/organizations/$organizationId'
+      path: '/organizations/$organizationId'
+      fullPath: '/admin/organizations/$organizationId'
+      preLoaderRoute: typeof AdminOrganizationsOrganizationIdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/organizations/new': {
+      id: '/admin/organizations/new'
+      path: '/organizations/new'
+      fullPath: '/admin/organizations/new'
+      preLoaderRoute: typeof AdminOrganizationsNewRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
   }
 }
 
 interface AdminRouteRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminContactsContactIdRoute: typeof AdminContactsContactIdRoute
+  AdminContactsNewRoute: typeof AdminContactsNewRoute
+  AdminOrganizationsOrganizationIdRoute: typeof AdminOrganizationsOrganizationIdRoute
+  AdminOrganizationsNewRoute: typeof AdminOrganizationsNewRoute
+  AdminContactsIndexRoute: typeof AdminContactsIndexRoute
+  AdminOrganizationsIndexRoute: typeof AdminOrganizationsIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
+  AdminContactsContactIdRoute: AdminContactsContactIdRoute,
+  AdminContactsNewRoute: AdminContactsNewRoute,
+  AdminOrganizationsOrganizationIdRoute: AdminOrganizationsOrganizationIdRoute,
+  AdminOrganizationsNewRoute: AdminOrganizationsNewRoute,
+  AdminContactsIndexRoute: AdminContactsIndexRoute,
+  AdminOrganizationsIndexRoute: AdminOrganizationsIndexRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(

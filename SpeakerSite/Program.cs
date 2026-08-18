@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using SpeakerSite.Data;
 using SpeakerSite.Domain;
 using SpeakerSite.Features.Auth;
+using SpeakerSite.Features.Contacts;
+using SpeakerSite.Features.Organizations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +56,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapAuth();
+app.MapContacts();
+app.MapOrganizations();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
