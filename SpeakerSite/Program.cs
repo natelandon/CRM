@@ -1,14 +1,20 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using SpeakerSite.Data;
 using SpeakerSite.Domain;
 using SpeakerSite.Features.Auth;
 using SpeakerSite.Features.Contacts;
+using SpeakerSite.Features.Leads;
 using SpeakerSite.Features.Organizations;
+using SpeakerSite.Features.Public;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
@@ -37,6 +43,16 @@ builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser());
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("inquiry-form", opt =>
+    {
+        opt.Window = TimeSpan.FromHours(1);
+        opt.PermitLimit = 5;
+        opt.QueueLimit = 0;
+    });
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -54,10 +70,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapAuth();
 app.MapContacts();
 app.MapOrganizations();
+app.MapLeads();
+app.MapPublic();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
