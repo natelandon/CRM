@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { contactQueryOptions, useDeleteContactMutation, useUpdateContactMutation } from '@/api/contacts'
 import { ContactForm } from '@/components/contact-form'
 import { Button } from '@/components/ui/button'
+import { ActivityPanel } from '@/components/activity-panel'
 
 export const Route = createFileRoute('/admin/contacts/$contactId')({
   loader: ({ context, params }) =>
@@ -42,6 +43,7 @@ function EditContact() {
         isSubmitting={updateContact.isPending}
         onSubmit={(values) => updateContact.mutate(values)}
       />
+      <ActivityPanel target={{ contactId }} />
     </div>
   )
 }

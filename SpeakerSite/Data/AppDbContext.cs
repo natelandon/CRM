@@ -13,6 +13,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Contract> Contracts => Set<Contract>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<FollowUp> FollowUps => Set<FollowUp>();
+    public DbSet<Note> Notes => Set<Note>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -90,6 +92,24 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             entity.HasIndex(p => p.ExternalReference)
                 .IsUnique()
                 .HasFilter("\"ExternalReference\" IS NOT NULL");
+        });
+
+        builder.Entity<FollowUp>(entity =>
+        {
+            entity.Property(f => f.Rule).HasConversion<string>();
+            entity.HasIndex(f => f.RuleKey).IsUnique().HasFilter("\"RuleKey\" IS NOT NULL");
+            entity.HasIndex(f => new { f.CompletedAt, f.DueDate });
+            entity.HasOne(f => f.Lead).WithMany().HasForeignKey(f => f.LeadId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(f => f.Event).WithMany().HasForeignKey(f => f.EventId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(f => f.Contact).WithMany().HasForeignKey(f => f.ContactId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(f => f.Invoice).WithMany().HasForeignKey(f => f.InvoiceId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Note>(entity =>
+        {
+            entity.HasOne(n => n.Lead).WithMany().HasForeignKey(n => n.LeadId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(n => n.Event).WithMany().HasForeignKey(n => n.EventId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(n => n.Contact).WithMany().HasForeignKey(n => n.ContactId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

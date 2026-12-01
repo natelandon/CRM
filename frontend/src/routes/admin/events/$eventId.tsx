@@ -4,6 +4,7 @@ import { eventQueryOptions, useDeleteEventMutation, useUpdateEventMutation } fro
 import { EventForm } from '@/components/event-form'
 import { ContractsPanel } from '@/components/contracts-panel'
 import { InvoicesPanel } from '@/components/invoices-panel'
+import { ActivityPanel } from '@/components/activity-panel'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/errors'
 
@@ -53,6 +54,7 @@ function EventDetail() {
 
       <ContractsPanel eventId={eventId} />
       <InvoicesPanel eventId={eventId} />
+      <ActivityPanel target={{ eventId }} />
     </div>
   )
 }

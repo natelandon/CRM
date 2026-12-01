@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SpeakerSite.Data;
 using SpeakerSite.Domain;
+using SpeakerSite.Features.FollowUps;
 
 namespace SpeakerSite.Features.Public;
 
@@ -24,7 +25,7 @@ public static class PublicEndpoints
     {
         var group = app.MapGroup("/api/public").RequireRateLimiting("inquiry-form");
 
-        group.MapPost("/inquiries", async (SubmitInquiryRequest request, AppDbContext db) =>
+        group.MapPost("/inquiries", async (SubmitInquiryRequest request, AppDbContext db, CrmClock clock) =>
         {
             if (!string.IsNullOrEmpty(request.Website))
             {
@@ -81,6 +82,8 @@ public static class PublicEndpoints
                 UpdatedAt = now,
             };
             db.Leads.Add(lead);
+            db.FollowUps.Add(FollowUpRules.ForNewInquiry(
+                lead, $"{contact.FirstName} {contact.LastName}", clock.Today, now));
 
             await db.SaveChangesAsync();
             return Results.Ok();

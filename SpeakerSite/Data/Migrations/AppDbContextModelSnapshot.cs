@@ -362,6 +362,71 @@ namespace SpeakerSite.Data.Migrations
                     b.ToTable("Events");
                 });
 
+            modelBuilder.Entity("SpeakerSite.Domain.FollowUp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ContactId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("DismissedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("InvoiceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LeadId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Rule")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RuleKey")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContactId");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.HasIndex("LeadId");
+
+                    b.HasIndex("RuleKey")
+                        .IsUnique()
+                        .HasFilter("\"RuleKey\" IS NOT NULL");
+
+                    b.HasIndex("CompletedAt", "DueDate");
+
+                    b.ToTable("FollowUps");
+                });
+
             modelBuilder.Entity("SpeakerSite.Domain.Invoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -457,6 +522,39 @@ namespace SpeakerSite.Data.Migrations
                     b.HasIndex("ContactId");
 
                     b.ToTable("Leads");
+                });
+
+            modelBuilder.Entity("SpeakerSite.Domain.Note", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ContactId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LeadId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContactId");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("LeadId");
+
+                    b.ToTable("Notes");
                 });
 
             modelBuilder.Entity("SpeakerSite.Domain.Organization", b =>
@@ -630,6 +728,37 @@ namespace SpeakerSite.Data.Migrations
                     b.Navigation("Organization");
                 });
 
+            modelBuilder.Entity("SpeakerSite.Domain.FollowUp", b =>
+                {
+                    b.HasOne("SpeakerSite.Domain.Contact", "Contact")
+                        .WithMany()
+                        .HasForeignKey("ContactId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("SpeakerSite.Domain.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("SpeakerSite.Domain.Invoice", "Invoice")
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("SpeakerSite.Domain.Lead", "Lead")
+                        .WithMany()
+                        .HasForeignKey("LeadId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Contact");
+
+                    b.Navigation("Event");
+
+                    b.Navigation("Invoice");
+
+                    b.Navigation("Lead");
+                });
+
             modelBuilder.Entity("SpeakerSite.Domain.Invoice", b =>
                 {
                     b.HasOne("SpeakerSite.Domain.Event", "Event")
@@ -650,6 +779,30 @@ namespace SpeakerSite.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Contact");
+                });
+
+            modelBuilder.Entity("SpeakerSite.Domain.Note", b =>
+                {
+                    b.HasOne("SpeakerSite.Domain.Contact", "Contact")
+                        .WithMany()
+                        .HasForeignKey("ContactId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("SpeakerSite.Domain.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("SpeakerSite.Domain.Lead", "Lead")
+                        .WithMany()
+                        .HasForeignKey("LeadId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Contact");
+
+                    b.Navigation("Event");
+
+                    b.Navigation("Lead");
                 });
 
             modelBuilder.Entity("SpeakerSite.Domain.Payment", b =>

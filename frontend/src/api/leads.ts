@@ -14,6 +14,15 @@ export const LEAD_STAGES: LeadStage[] = [
   'Lost',
 ]
 
+export const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
+  New: 'New',
+  Contacted: 'Contacted',
+  ProposalSent: 'Proposal sent',
+  Negotiating: 'Negotiating',
+  Booked: 'Booked',
+  Lost: 'Lost',
+}
+
 export const leadsQueryOptions = queryOptions({
   queryKey: ['leads'],
   queryFn: async () => {
@@ -22,6 +31,19 @@ export const leadsQueryOptions = queryOptions({
     return data
   },
 })
+
+export function leadQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: ['leads', id],
+    queryFn: async () => {
+      const { data, error, response } = await client.GET('/api/leads/{id}', {
+        params: { path: { id } },
+      })
+      if (!response.ok) throw error ?? new Error(`Request failed: ${response.status}`)
+      return data
+    },
+  })
+}
 
 export function useLeadsQuery() {
   return useQuery(leadsQueryOptions)
@@ -46,7 +68,10 @@ export function useUpdateLeadStageMutation() {
       if (!response.ok) throw error ?? new Error(`Request failed: ${response.status}`)
       return data
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['leads'], exact: true }),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['leads'], exact: true })
+      if (data) queryClient.setQueryData(['leads', data.id], data)
+    },
   })
 }
 

@@ -1,5 +1,5 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { LEAD_STAGES, useLeadsQuery, useUpdateLeadStageMutation, type Lead, type LeadStage } from '@/api/leads'
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
+import { LEAD_STAGES, LEAD_STAGE_LABELS as stageLabels, useLeadsQuery, useUpdateLeadStageMutation, type Lead, type LeadStage } from '@/api/leads'
 import { useConvertLeadMutation } from '@/api/events'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/errors'
@@ -14,15 +14,6 @@ import {
 export const Route = createFileRoute('/admin/leads/')({
   component: LeadsPipeline,
 })
-
-const stageLabels: Record<LeadStage, string> = {
-  New: 'New',
-  Contacted: 'Contacted',
-  ProposalSent: 'Proposal sent',
-  Negotiating: 'Negotiating',
-  Booked: 'Booked',
-  Lost: 'Lost',
-}
 
 const stageItems = Object.fromEntries(LEAD_STAGES.map((s) => [s, stageLabels[s]]))
 
@@ -56,7 +47,13 @@ function LeadsPipeline() {
             <div className="flex flex-col gap-2">
               {byStage.get(stage)?.map((lead) => (
                 <div key={lead.id} className="flex flex-col gap-1.5 rounded-lg border p-3 text-sm">
-                  <p className="font-medium">{lead.contactName}</p>
+                  <Link
+                    to="/admin/leads/$leadId"
+                    params={{ leadId: lead.id }}
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    {lead.contactName}
+                  </Link>
                   {lead.eventDateRequested && (
                     <p className="text-muted-foreground">{lead.eventDateRequested}</p>
                   )}

@@ -8,14 +8,18 @@ using SpeakerSite.Features.Auth;
 using SpeakerSite.Features.Contacts;
 using SpeakerSite.Features.Contracts;
 using SpeakerSite.Features.Events;
+using SpeakerSite.Features.FollowUps;
 using SpeakerSite.Features.Invoices;
 using SpeakerSite.Features.Leads;
+using SpeakerSite.Features.Notes;
 using SpeakerSite.Features.Organizations;
 using SpeakerSite.Features.Public;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<CrmClock>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -82,6 +86,8 @@ app.MapLeads();
 app.MapEvents();
 app.MapContracts();
 app.MapInvoices();
+app.MapFollowUps();
+app.MapNotes();
 app.MapPublic();
 
 app.UseDefaultFiles();

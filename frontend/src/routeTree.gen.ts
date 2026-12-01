@@ -22,6 +22,7 @@ import { Route as AdminEventsEventIdRouteImport } from './routes/admin/events/$e
 import { Route as AdminEventsNewRouteImport } from './routes/admin/events/new'
 import { Route as AdminInvoicesInvoiceIdRouteImport } from './routes/admin/invoices/$invoiceId'
 import { Route as AdminLeadsIndexRouteImport } from './routes/admin/leads/index'
+import { Route as AdminLeadsLeadIdRouteImport } from './routes/admin/leads/$leadId'
 import { Route as AdminOrganizationsIndexRouteImport } from './routes/admin/organizations/index'
 import { Route as AdminOrganizationsOrganizationIdRouteImport } from './routes/admin/organizations/$organizationId'
 import { Route as AdminOrganizationsNewRouteImport } from './routes/admin/organizations/new'
@@ -91,6 +92,11 @@ const AdminLeadsIndexRoute = AdminLeadsIndexRouteImport.update({
   path: '/leads/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminLeadsLeadIdRoute = AdminLeadsLeadIdRouteImport.update({
+  id: '/leads/$leadId',
+  path: '/leads/$leadId',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminOrganizationsIndexRoute = AdminOrganizationsIndexRouteImport.update({
   id: '/organizations/',
   path: '/organizations/',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/admin/events/$eventId': typeof AdminEventsEventIdRoute
   '/admin/events/new': typeof AdminEventsNewRoute
   '/admin/invoices/$invoiceId': typeof AdminInvoicesInvoiceIdRoute
+  '/admin/leads/$leadId': typeof AdminLeadsLeadIdRoute
   '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
   '/admin/organizations/new': typeof AdminOrganizationsNewRoute
   '/admin/contacts/': typeof AdminContactsIndexRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/admin/events/$eventId': typeof AdminEventsEventIdRoute
   '/admin/events/new': typeof AdminEventsNewRoute
   '/admin/invoices/$invoiceId': typeof AdminInvoicesInvoiceIdRoute
+  '/admin/leads/$leadId': typeof AdminLeadsLeadIdRoute
   '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
   '/admin/organizations/new': typeof AdminOrganizationsNewRoute
   '/admin/contacts': typeof AdminContactsIndexRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/admin/events/$eventId': typeof AdminEventsEventIdRoute
   '/admin/events/new': typeof AdminEventsNewRoute
   '/admin/invoices/$invoiceId': typeof AdminInvoicesInvoiceIdRoute
+  '/admin/leads/$leadId': typeof AdminLeadsLeadIdRoute
   '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
   '/admin/organizations/new': typeof AdminOrganizationsNewRoute
   '/admin/contacts/': typeof AdminContactsIndexRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/admin/events/$eventId'
     | '/admin/events/new'
     | '/admin/invoices/$invoiceId'
+    | '/admin/leads/$leadId'
     | '/admin/organizations/$organizationId'
     | '/admin/organizations/new'
     | '/admin/contacts/'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/admin/events/$eventId'
     | '/admin/events/new'
     | '/admin/invoices/$invoiceId'
+    | '/admin/leads/$leadId'
     | '/admin/organizations/$organizationId'
     | '/admin/organizations/new'
     | '/admin/contacts'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/admin/events/$eventId'
     | '/admin/events/new'
     | '/admin/invoices/$invoiceId'
+    | '/admin/leads/$leadId'
     | '/admin/organizations/$organizationId'
     | '/admin/organizations/new'
     | '/admin/contacts/'
@@ -318,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLeadsIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/leads/$leadId': {
+      id: '/admin/leads/$leadId'
+      path: '/leads/$leadId'
+      fullPath: '/admin/leads/$leadId'
+      preLoaderRoute: typeof AdminLeadsLeadIdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/organizations/': {
       id: '/admin/organizations/'
       path: '/organizations'
@@ -349,6 +368,7 @@ interface AdminRouteRouteChildren {
   AdminEventsEventIdRoute: typeof AdminEventsEventIdRoute
   AdminEventsNewRoute: typeof AdminEventsNewRoute
   AdminInvoicesInvoiceIdRoute: typeof AdminInvoicesInvoiceIdRoute
+  AdminLeadsLeadIdRoute: typeof AdminLeadsLeadIdRoute
   AdminOrganizationsOrganizationIdRoute: typeof AdminOrganizationsOrganizationIdRoute
   AdminOrganizationsNewRoute: typeof AdminOrganizationsNewRoute
   AdminContactsIndexRoute: typeof AdminContactsIndexRoute
@@ -364,6 +384,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminEventsEventIdRoute: AdminEventsEventIdRoute,
   AdminEventsNewRoute: AdminEventsNewRoute,
   AdminInvoicesInvoiceIdRoute: AdminInvoicesInvoiceIdRoute,
+  AdminLeadsLeadIdRoute: AdminLeadsLeadIdRoute,
   AdminOrganizationsOrganizationIdRoute: AdminOrganizationsOrganizationIdRoute,
   AdminOrganizationsNewRoute: AdminOrganizationsNewRoute,
   AdminContactsIndexRoute: AdminContactsIndexRoute,
