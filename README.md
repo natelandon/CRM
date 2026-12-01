@@ -4,7 +4,7 @@ A public website for a professional speaker plus a private admin CRM that runs t
 
 The CRM also has optional fields for fair-market-value notes and CMS Open Payments (Sunshine Act) details. Engagements paid by healthcare companies need these for their record-keeping.
 
-> **Status:** in active development. The CRM core (phases 1–4) is done. The public site pages and the CRM features below are next.
+> **Status:** in active development. The CRM core (phases 1–5) is done. The public site pages and the CRM features below are next.
 
 ## Tech stack
 
@@ -36,6 +36,16 @@ The CRM also has optional fields for fair-market-value notes and CMS Open Paymen
   - Record payments as they come in; the status (Sent → Partially paid → Paid) updates itself from the total paid.
   - Invoice numbers must be unique, and payments must be positive and can't go on a voided invoice.
   - An event can't be deleted once money has been recorded against it.
+- **Today view and follow-ups:**
+  - The admin home lists tasks that are overdue, due today, or due in the next 7 days.
+  - Tasks are created automatically for:
+    - a new inquiry, which gets a reply task due the next day
+    - a lead that's been idle for 7 days
+    - logistics 14 days before an event
+    - a thank-you and testimonial request the day after an event
+    - an overdue invoice
+  - Each automatic task is created only once, and dismissing it keeps it gone.
+- **Notes and activity:** leads, events and contacts each show a timeline of dated notes and completed tasks.
 - **Compliance tracking:**
   - fair-market-value notes explaining how each fee was set
   - an Open Payments checkbox, which then requires the name of the reporting company
@@ -52,6 +62,11 @@ erDiagram
     Event ||--o{ Contract : has
     Event ||--o{ Invoice : bills
     Invoice ||--o{ Payment : receives
+    Lead ||--o{ FollowUp : "follow-ups"
+    Event ||--o{ FollowUp : "follow-ups"
+    Contact ||--o{ Note : notes
+    Lead ||--o{ Note : notes
+    Event ||--o{ Note : notes
 ```
 
 ## Design decisions
@@ -61,6 +76,7 @@ erDiagram
 - **Enums are stored as strings.** Status values read clearly in Postgres and in API responses, instead of appearing as bare numbers.
 - **Invoice status is calculated, not typed in.** `InvoiceStatusCalculator` sets Sent, Partially paid or Paid from the payments recorded. It never changes Draft or Void, which only the admin sets.
 - **Money records are protected.** A database-level unique index enforces invoice numbers, payment rules are checked on the server, and an event with payments can't be deleted.
+- **Automatic tasks without a scheduler.** The rules run each time the Today view loads, and a unique key per trigger stops repeats, so no background job is needed and serverless hosting stays an option. Dates follow the speaker's time zone (`Crm:TimeZone`), not the server's.
 - **Errors are standard and visible.** The API returns RFC 9110 problem details, and the admin shows them on screen.
 
 ## Running locally
@@ -104,7 +120,8 @@ docker build -t speakersite .           # production image: API + built frontend
 - [x] **Phase 2:** contacts and organizations
 - [x] **Phase 3:** leads pipeline and public inquiry form
 - [x] **Phase 4:** events, contracts, invoices, payments and compliance tracking
-- [ ] **Phase 5:** follow-ups and reminders, with a "Today" view of overdue and due tasks
+- [x] **Phase 5:** follow-ups, automatic tasks, a "Today" view and a notes timeline
+- [ ] **AI contract drafts:** a contract drafted from the event details when a booking is confirmed, for review before it's sent
 - [ ] **Public site:** Home and About, Talks (mental health and recovery, resilience), media kit, and a fee estimate by event type on the inquiry form
 - [ ] **Email:** auto-reply to inquiries, templated emails, and email history on each contact
 - [ ] **Online contracts and payments:** e-signature and online invoice payment
