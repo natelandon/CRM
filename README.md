@@ -2,7 +2,7 @@
 
 A public website for a professional speaker plus a private admin CRM that runs the booking business behind it. A visitor fills in the inquiry form, which creates a lead in the CRM. The lead is worked through the pipeline and becomes a booked event, and that event carries the contract, invoices, payments and compliance details.
 
-The speaker's audience includes pharmaceutical companies and hospitals, so the CRM also tracks fair-market-value notes and CMS Open Payments (Sunshine Act) details, which pharma-sponsored speaking engagements require.
+The CRM also has optional fields for fair-market-value notes and CMS Open Payments (Sunshine Act) details. Engagements paid by healthcare companies need these for their record-keeping.
 
 > **Status:** in active development. The CRM core (phases 1–4) is done. The public site pages and the CRM features below are next.
 
@@ -105,7 +105,7 @@ docker build -t speakersite .           # production image: API + built frontend
 - [x] **Phase 3:** leads pipeline and public inquiry form
 - [x] **Phase 4:** events, contracts, invoices, payments and compliance tracking
 - [ ] **Phase 5:** follow-ups and reminders, with a "Today" view of overdue and due tasks
-- [ ] **Public site:** Home and About, Talks (healthcare, leadership, personal story), media kit, and a fee estimate by event type on the inquiry form
+- [ ] **Public site:** Home and About, Talks (mental health and recovery, resilience), media kit, and a fee estimate by event type on the inquiry form
 - [ ] **Email:** auto-reply to inquiries, templated emails, and email history on each contact
 - [ ] **Online contracts and payments:** e-signature and online invoice payment
 - [ ] **Dashboard and reports:** pipeline value, booked revenue by month, lead sources, and an Open Payments export
