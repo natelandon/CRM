@@ -53,7 +53,7 @@ export const talks: Talk[] = [
     ],
     audiences:
       'Hospitals and care teams, patient and family groups, employee wellbeing programs, and colleges.',
-    photo: { src: '/images/with-tig.jpg', alt: 'Nate holding his tortoiseshell cat, Tig', focus: '50% 14%' },
+    photo: { src: '/images/canyon-overlook.jpg', alt: 'Nate sitting alone on red rock, looking out over a wide canyon', focus: '75% 50%' },
   },
 ]
 
