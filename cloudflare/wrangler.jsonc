@@ -1,0 +1,45 @@
+// Cloudflare deployment for natelandon.com.
+// - The React site is served as static assets (fast, free, global).
+// - /api/* goes to the .NET API, which runs as a Cloudflare Container built from ../Dockerfile.
+// Deploy with `npm run deploy` (builds the frontend first). Docker must be running.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "natelandon-com",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "observability": { "enabled": true },
+
+  "assets": {
+    "directory": "../frontend/dist",
+    "binding": "ASSETS",
+    // Unknown paths (e.g. /about, /admin/leads) get index.html so the React router can handle them.
+    "not_found_handling": "single-page-application",
+    // Run the Worker for every request so it can redirect www and route /api/* to the container.
+    "run_worker_first": true
+  },
+
+  "containers": [
+    {
+      "class_name": "SpeakerApi",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "../SpeakerSite/Dockerfile.api", "build_context": ".." } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "SPEAKER_API", "class_name": "SpeakerApi" }]
+  },
+  "exports": {
+    "SpeakerApi": { "type": "durable-object", "storage": "sqlite" }
+  },
+
+  "routes": [
+    { "pattern": "natelandon.com", "custom_domain": true },
+    { "pattern": "www.natelandon.com", "custom_domain": true }
+  ]
+
+  // Secrets (set with `npx wrangler secret put NAME`, never committed):
+  //   DATABASE_URL       Npgsql connection string for Neon
+  //   ADMIN_EMAIL        admin login, created on first start
+  //   ADMIN_PASSWORD
+  //   ANTHROPIC_API_KEY  optional: enables AI-tailored contract drafts
+}

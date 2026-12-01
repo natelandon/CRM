@@ -18,7 +18,7 @@ The CRM also has optional fields for fair-market-value notes and CMS Open Paymen
 | **API contract** | OpenAPI document from the API → `openapi-typescript` → typed `openapi-fetch` client |
 | **AI** | Claude (`claude-opus-5-5`) through the official Anthropic .NET SDK, with structured JSON output and server-side fallback if a request is declined |
 | **Tests** | xUnit (backend) · oxlint and `tsc` (frontend) · Playwright-driven end-to-end checks during development |
-| **Packaging** | Multi-stage `Dockerfile` (the built frontend is served by the API from `wwwroot`) · `docker-compose` for Postgres and Mailpit |
+| **Hosting** | Cloudflare Workers (static site) and Cloudflare Containers (API) · Neon Postgres · an all-in-one `Dockerfile` for other hosts · `docker-compose` for local Postgres and Mailpit |
 
 ## Features
 
@@ -140,7 +140,32 @@ docker build -t speakersite .           # production image: API + built frontend
 - [ ] **Email:** auto-reply to inquiries, templated emails, and email history on each contact
 - [ ] **Online contracts and payments:** e-signature and online invoice payment
 - [ ] **Dashboard and reports:** pipeline value, booked revenue by month, lead sources, and an Open Payments export
-- [ ] **Deployment:** Cloudflare in front, with the API in a container or on serverless hosting
+- [x] **Deployment setup:** Cloudflare Workers and Containers, with Neon Postgres
+
+## Deploying (natelandon.com on Cloudflare)
+
+- **Website:** the React app is served as static assets by a Cloudflare Worker (`cloudflare/`).
+- **API:** requests to `/api/*` go to the .NET API, which runs as a Cloudflare Container built from `SpeakerSite/Dockerfile.api` (API only, `basic` instance, sleeps after 15 idle minutes).
+- **Database:** Postgres on Neon. Migrations run on startup (`Database:MigrateOnStartup`).
+- **Logins:** keys are stored in the database, so restarts don't sign anyone out.
+
+One-time setup (requires the Workers Paid plan):
+
+```bash
+cd cloudflare
+npm install
+npx wrangler login
+npx wrangler secret put DATABASE_URL        # Neon connection string (Npgsql format)
+npx wrangler secret put ADMIN_EMAIL
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put ANTHROPIC_API_KEY   # optional: AI-tailored contract drafts
+```
+
+Deploy (Docker must be running):
+
+```bash
+cd cloudflare && npm run deploy
+```
 
 ## Project layout
 

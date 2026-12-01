@@ -1,4 +1,7 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +55,11 @@ builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
     {
         options.Cookie.Name = "SpeakerSite.Auth";
         options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.HttpOnly = true;
+        // Production is HTTPS-only (Cloudflare terminates TLS), so the cookie must never travel over plain HTTP.
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.Events.OnRedirectToLogin = ctx =>
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -67,19 +75,47 @@ builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser());
 
+// Login cookies are encrypted with Data Protection keys. Store them in the database so a
+// container restart or redeploy doesn't sign everyone out.
+builder.Services.AddDataProtection()
+    .SetApplicationName("SpeakerSite")
+    .PersistKeysToDbContext<AppDbContext>();
+
+// Behind Cloudflare: trust the forwarded scheme so the app knows the visitor used HTTPS.
+// The container is only reachable through the Cloudflare Worker, so any proxy is trusted.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
+// Inquiry form: 5 submissions per hour *per visitor*. Cloudflare sends the real client IP in
+// CF-Connecting-IP; locally we fall back to the connection's address.
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("inquiry-form", opt =>
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("inquiry-form", context =>
     {
-        opt.Window = TimeSpan.FromHours(1);
-        opt.PermitLimit = 5;
-        opt.QueueLimit = 0;
+        var clientIp = context.Request.Headers["CF-Connecting-IP"].FirstOrDefault()
+            ?? context.Connection.RemoteIpAddress?.ToString()
+            ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromHours(1),
+            PermitLimit = 5,
+            QueueLimit = 0,
+        });
     });
 });
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+app.UseForwardedHeaders();
+
+// Apply database migrations and create the admin account on startup. Always in development;
+// in production only when Database:MigrateOnStartup is true (set for the single API container).
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -96,6 +132,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
+// For Cloudflare's container health checks and quick manual checks.
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).ExcludeFromDescription();
+
 app.MapAuth();
 app.MapContacts();
 app.MapOrganizations();
@@ -107,8 +146,13 @@ app.MapFollowUps();
 app.MapNotes();
 app.MapPublic();
 
-app.UseDefaultFiles();
-app.UseStaticFiles();
-app.MapFallbackToFile("index.html");
+// The all-in-one image (root Dockerfile) bundles the website in wwwroot. The Cloudflare API
+// image doesn't: there, Cloudflare serves the website itself.
+if (Directory.Exists(Path.Combine(app.Environment.ContentRootPath, "wwwroot")))
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+    app.MapFallbackToFile("index.html");
+}
 
 app.Run();
