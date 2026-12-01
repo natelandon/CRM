@@ -9,9 +9,13 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as SiteRouteImport } from './routes/_site'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
-import { Route as ContactRouteImport } from './routes/contact'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as SiteAboutRouteImport } from './routes/_site/about'
+import { Route as SiteContactRouteImport } from './routes/_site/contact'
+import { Route as SiteMediaKitRouteImport } from './routes/_site/media-kit'
+import { Route as SiteTalksRouteImport } from './routes/_site/talks'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as AdminContactsIndexRouteImport } from './routes/admin/contacts/index'
@@ -27,9 +31,8 @@ import { Route as AdminOrganizationsIndexRouteImport } from './routes/admin/orga
 import { Route as AdminOrganizationsOrganizationIdRouteImport } from './routes/admin/organizations/$organizationId'
 import { Route as AdminOrganizationsNewRouteImport } from './routes/admin/organizations/new'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRouteRoute = AdminRouteRouteImport.update({
@@ -37,10 +40,30 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContactRoute = ContactRouteImport.update({
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteAboutRoute = SiteAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteContactRoute = SiteContactRouteImport.update({
   id: '/contact',
   path: '/contact',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteMediaKitRoute = SiteMediaKitRouteImport.update({
+  id: '/media-kit',
+  path: '/media-kit',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteTalksRoute = SiteTalksRouteImport.update({
+  id: '/talks',
+  path: '/talks',
+  getParentRoute: () => SiteRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -115,9 +138,12 @@ const AdminOrganizationsNewRoute = AdminOrganizationsNewRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
-  '/contact': typeof ContactRoute
+  '/': typeof SiteIndexRoute
+  '/about': typeof SiteAboutRoute
+  '/contact': typeof SiteContactRoute
+  '/media-kit': typeof SiteMediaKitRoute
+  '/talks': typeof SiteTalksRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
@@ -134,9 +160,12 @@ export interface FileRoutesByFullPath {
   '/admin/organizations/': typeof AdminOrganizationsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/contact': typeof ContactRoute
+  '/about': typeof SiteAboutRoute
+  '/contact': typeof SiteContactRoute
+  '/media-kit': typeof SiteMediaKitRoute
+  '/talks': typeof SiteTalksRoute
   '/admin/login': typeof AdminLoginRoute
+  '/': typeof SiteIndexRoute
   '/admin': typeof AdminIndexRoute
   '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
   '/admin/contacts/new': typeof AdminContactsNewRoute
@@ -153,10 +182,14 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
-  '/contact': typeof ContactRoute
+  '/_site': typeof SiteRouteWithChildren
+  '/_site/about': typeof SiteAboutRoute
+  '/_site/contact': typeof SiteContactRoute
+  '/_site/media-kit': typeof SiteMediaKitRoute
+  '/_site/talks': typeof SiteTalksRoute
   '/admin_/login': typeof AdminLoginRoute
+  '/_site/': typeof SiteIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/contacts/$contactId': typeof AdminContactsContactIdRoute
   '/admin/contacts/new': typeof AdminContactsNewRoute
@@ -174,9 +207,12 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/admin'
+    | '/'
+    | '/about'
     | '/contact'
+    | '/media-kit'
+    | '/talks'
     | '/admin/login'
     | '/admin/'
     | '/admin/contacts/$contactId'
@@ -193,9 +229,12 @@ export interface FileRouteTypes {
     | '/admin/organizations/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
+    | '/about'
     | '/contact'
+    | '/media-kit'
+    | '/talks'
     | '/admin/login'
+    | '/'
     | '/admin'
     | '/admin/contacts/$contactId'
     | '/admin/contacts/new'
@@ -211,10 +250,14 @@ export interface FileRouteTypes {
     | '/admin/organizations'
   id:
     | '__root__'
-    | '/'
     | '/admin'
-    | '/contact'
+    | '/_site'
+    | '/_site/about'
+    | '/_site/contact'
+    | '/_site/media-kit'
+    | '/_site/talks'
     | '/admin_/login'
+    | '/_site/'
     | '/admin/'
     | '/admin/contacts/$contactId'
     | '/admin/contacts/new'
@@ -231,19 +274,18 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
-  ContactRoute: typeof ContactRoute
+  SiteRoute: typeof SiteRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_site': {
+      id: '/_site'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof SiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -253,12 +295,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/contact': {
-      id: '/contact'
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/about': {
+      id: '/_site/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof SiteAboutRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/contact': {
+      id: '/_site/contact'
       path: '/contact'
       fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteContactRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/media-kit': {
+      id: '/_site/media-kit'
+      path: '/media-kit'
+      fullPath: '/media-kit'
+      preLoaderRoute: typeof SiteMediaKitRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/talks': {
+      id: '/_site/talks'
+      path: '/talks'
+      fullPath: '/talks'
+      preLoaderRoute: typeof SiteTalksRouteImport
+      parentRoute: typeof SiteRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -397,10 +467,27 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
 )
 
+interface SiteRouteChildren {
+  SiteAboutRoute: typeof SiteAboutRoute
+  SiteContactRoute: typeof SiteContactRoute
+  SiteMediaKitRoute: typeof SiteMediaKitRoute
+  SiteTalksRoute: typeof SiteTalksRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteAboutRoute: SiteAboutRoute,
+  SiteContactRoute: SiteContactRoute,
+  SiteMediaKitRoute: SiteMediaKitRoute,
+  SiteTalksRoute: SiteTalksRoute,
+  SiteIndexRoute: SiteIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
-  ContactRoute: ContactRoute,
+  SiteRoute: SiteRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
 }
 export const routeTree = rootRouteImport

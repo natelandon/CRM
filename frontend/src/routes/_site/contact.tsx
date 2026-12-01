@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
-export const Route = createFileRoute('/contact')({
+export const Route = createFileRoute('/_site/contact')({
   component: ContactPage,
+  head: () => ({ meta: [{ title: 'Book Nate | Nate Landon' }] }),
 })
 
 function ContactPage() {
@@ -27,17 +28,29 @@ function ContactPage() {
 
   if (submitInquiry.isSuccess) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center gap-2 text-center">
-        <h1 className="text-2xl font-semibold">Thanks for reaching out!</h1>
-        <p className="text-muted-foreground">We&apos;ll be in touch soon.</p>
+      <div role="status" className="mx-auto max-w-2xl px-6 pt-24">
+        <h1 className="text-4xl font-extrabold tracking-tight">Your inquiry is in.</h1>
+        <p className="mt-4 text-stone">Nate will reply by email with his availability and a quote.</p>
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-4 px-4 py-12">
+    <div className="mx-auto grid max-w-6xl gap-12 px-6 pt-16 md:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h1 className="text-[clamp(2.4rem,5.5vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Book Nate</h1>
+        <div className="mt-6 flex max-w-md flex-col gap-4 text-stone">
+          <p>
+            Tell Nate about your event: who&apos;s in the audience, the date, and whether it&apos;s in person or
+            virtual.
+          </p>
+          <p>
+            Fees depend on the format, length and travel. Nate will reply by email with his availability and a quote.
+          </p>
+        </div>
+      </div>
       <form
-        className="flex w-full max-w-md flex-col gap-3"
+        className="flex w-full flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault()
           submitInquiry.mutate({
@@ -54,7 +67,6 @@ function ContactPage() {
           })
         }}
       >
-        <h1 className="mb-2 text-2xl font-semibold">Book a talk</h1>
 
         <div
           className="absolute -left-full"
@@ -101,7 +113,7 @@ function ContactPage() {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="phone">Phone</Label>
+          <Label htmlFor="phone">Phone (optional)</Label>
           <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -123,7 +135,7 @@ function ContactPage() {
             />
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
-            <Label htmlFor="budget">Budget (USD)</Label>
+            <Label htmlFor="budget">Budget, if known (USD)</Label>
             <Input
               id="budget"
               type="number"
@@ -142,15 +154,21 @@ function ContactPage() {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="message">Tell us about your event</Label>
-          <Textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} />
+          <Label htmlFor="message">About your event</Label>
+          <Textarea
+            id="message"
+            rows={5}
+            placeholder="Audience, number of attendees, in person or virtual, and which talk interests you"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+          />
         </div>
-        <Button type="submit" disabled={submitInquiry.isPending}>
-          {submitInquiry.isPending ? 'Sending…' : 'Submit inquiry'}
+        <Button type="submit" size="lg" className="mt-2 h-12 text-base" disabled={submitInquiry.isPending}>
+          {submitInquiry.isPending ? 'Sending…' : 'Send inquiry'}
         </Button>
         {submitInquiry.isError && (
-          <p className="text-sm text-destructive">
-            Something went wrong. Please try again in a moment.
+          <p role="alert" className="text-[0.95rem] text-destructive">
+            The inquiry didn&apos;t send. Check your connection and try again.
           </p>
         )}
       </form>

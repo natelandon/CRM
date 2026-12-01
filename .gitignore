@@ -23,3 +23,6 @@ pgdata/
 .vscode/*
 !.vscode/extensions.json
 .claude/settings.local.json
+
+# TanStack Router plugin scratch files
+frontend/.tanstack/

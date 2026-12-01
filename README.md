@@ -22,7 +22,11 @@ The CRM also has optional fields for fair-market-value notes and CMS Open Paymen
 
 ## Features
 
-### Public site
+### Public site (natelandon.com)
+- **Pages:** Home, About, Talks, Media kit and Book Nate. All the copy is in `frontend/src/site/content.ts`, so it can be edited without touching the layout.
+- **Design:** clean and minimal, with one typeface (Public Sans) and one accent color (spruce green). It's scoped to the public site, so the admin keeps its own styling. It works on phones and supports keyboard focus and reduced motion.
+- **Media kit:** short and long bios and a host introduction, each with a copy button, plus downloadable photos and the tech and stage needs.
+- **Photos:** resized for the web, with their embedded metadata (including any GPS location) removed.
 - **Inquiry form** (`/contact`): saves the visitor as a contact (updating them if their email already exists), adds their organization if they name one, and creates a lead in the pipeline. Spam protection:
   - a hidden honeypot field that only bots fill in
   - a limit of 5 submissions per hour
@@ -132,7 +136,7 @@ docker build -t speakersite .           # production image: API + built frontend
 - [x] **Phase 4:** events, contracts, invoices, payments and compliance tracking
 - [x] **Phase 5:** follow-ups, automatic tasks, a "Today" view and a notes timeline
 - [x] **AI contract drafts:** a contract drafted from the event details when a booking is confirmed, for review before it's sent
-- [ ] **Public site:** Home and About, Talks (mental health and recovery, resilience), media kit, and a fee estimate by event type on the inquiry form
+- [x] **Public site:** Home, About (the full story as a timeline), Talks (mental health and recovery, resilience), a media kit, and the booking form
 - [ ] **Email:** auto-reply to inquiries, templated emails, and email history on each contact
 - [ ] **Online contracts and payments:** e-signature and online invoice payment
 - [ ] **Dashboard and reports:** pipeline value, booked revenue by month, lead sources, and an Open Payments export

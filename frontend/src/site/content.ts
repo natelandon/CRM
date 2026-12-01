@@ -1,0 +1,130 @@
+// All public-site copy lives here so it can be edited without touching layout code.
+// Rule for this site: tell the survival story, but never promote vaccines or vaccine talks
+// (those engagements are handled exclusively under a separate sponsor contract).
+
+export const site = {
+  name: 'Nate Landon',
+  basedIn: 'Based in Dallas, Texas. Speaking in person across the US and virtually.',
+}
+
+export type Talk = {
+  slug: 'how-are-you-really' | 'still-here'
+  title: string
+  theme: string
+  summary: string
+  story: string
+  takeaways: string[]
+  audiences: string
+  /** `focus` is the CSS object-position that keeps the subject in frame when cropped. */
+  photo: { src: string; alt: string; focus: string }
+}
+
+export const talks: Talk[] = [
+  {
+    slug: 'still-here',
+    title: 'The Park and I Are Still Here',
+    theme: 'Resilience',
+    summary:
+      'At 24, a sudden illness took my leg and the career I had wanted since I was six. Four years later I was a National Park Ranger.',
+    story:
+      'This is the talk about rebuilding a life when the plan is gone. I share how physical therapy went from two steps to a mile and a half, why I turned down the electric wheelchair, and what it felt like to stand at Delicate Arch again after Wall Arch had fallen and my leg was gone.',
+    takeaways: [
+      'Measure progress in steps you can count, not in how far you are from where you were.',
+      "Decide which limits are yours and which ones are other people's expectations.",
+      'Accept help without giving up the goal: note-takers, friends who read aloud, a cat who never left my side.',
+      "Change isn't the end of the story. Parks change, people change, and both endure.",
+    ],
+    audiences: 'Companies, conferences, schools and universities, and community groups.',
+    photo: { src: '/images/under-the-arch.jpg', alt: 'Nate standing small beneath a huge red sandstone arch', focus: '50% 55%' },
+  },
+  {
+    slug: 'how-are-you-really',
+    title: 'How Are You, Really?',
+    theme: 'Mental health and recovery',
+    summary:
+      'For six years after my illness, everyone told me how well I was doing. Nobody asked how I was. This talk is about the difference.',
+    story:
+      'The physical recovery was hard, but the mental one was harder: years of depression, anger and isolation hidden behind a brave face. I talk honestly about what helped, what made things worse, and what happened the day a new friend in Yellowstone asked me how I was and meant it.',
+    takeaways: [
+      'Why "you\'re doing great" can leave people more alone, and what to say instead.',
+      'How to ask a question that invites a real answer, then listen to it.',
+      'Making room to grieve, even years later, and why that took me so long.',
+      'Living with survivor\'s guilt by living for the people who aren\'t here.',
+    ],
+    audiences:
+      'Hospitals and care teams, patient and family groups, employee wellbeing programs, and colleges.',
+    photo: { src: '/images/with-tig.jpg', alt: 'Nate holding his tortoiseshell cat, Tig', focus: '50% 14%' },
+  },
+]
+
+export const formats = [
+  { name: 'Keynote', detail: '45 to 60 minutes, with time for questions.' },
+  { name: 'Breakout or workshop', detail: '60 to 90 minutes, with discussion built in.' },
+  { name: 'Virtual', detail: 'Live on your platform, either format.' },
+]
+
+export type Milestone = { year: string; title: string; body: string }
+
+export const story: Milestone[] = [
+  {
+    year: '1987',
+    title: 'The flat hat',
+    body: "I grew up in Fresno, California. On my first camping trip in Kings Canyon, a ranger rode past our campsite on horseback, and at six years old I knew exactly what I wanted to be. I spent the next eighteen years reading about parks, memorizing trail maps and going to every campfire program I could.",
+  },
+  {
+    year: '2005',
+    title: 'The last fun thing with both legs',
+    body: "By 24 I was studying environmental studies at the University of Utah, teaching swing dance and singing with bands. In April 2005 my team won the National Model Arab League championship in Washington, D.C. I stayed an extra day to go dancing at Glen Echo Park. The next morning, waiting for my connection in Detroit, I felt cold and shaky. Strangers kept asking if I was okay. An ambulance took me to the nearest hospital, and that night I fell asleep and didn't wake up for nine days.",
+  },
+  {
+    year: '2005',
+    title: 'Waking up',
+    body: 'I had meningococcal septicemia. My family had been told I probably wouldn\'t survive, and then that I would never come out of the coma. They played my favorite music and talked to me anyway. When I woke up, the doctor started visiting each day to tell me which part of my body I would lose next. In the end I lost my left leg below the knee, all the toes on my right foot, two fingers on my left hand and parts of three on my right, and I went deaf in my left ear. My kidneys failed, and I was on dialysis for over a year until a transplant.',
+  },
+  {
+    year: '2005',
+    title: 'Two steps, then forty-two',
+    body: "Doctors offered me an electric wheelchair and told me I might never walk again. I took a manual one to build strength. Physical therapy started at two steps on a walker, then ten, then forty-two. The day I walked out of the clinic on my new prosthetic leg, I kept going until my body gave out. The physical therapist's measuring wheel said a mile and a half.",
+  },
+  {
+    year: '2006',
+    title: 'The harder recovery',
+    body: 'I put on a brave face for everyone, and behind it I fell into years of depression and anger. I pushed away the people who loved me most. What kept me going was nature, volunteering for environmental groups, and my cat, Tig. Finishing my degree took three more years, with note-takers, friends who read aloud to me, and comic books to help my brain relearn reading. I went on to earn a master\'s degree from Stephen F. Austin State University.',
+  },
+  {
+    year: '2009',
+    title: 'Ranger',
+    body: 'Four years after I got sick, Dinosaur National Monument called to offer me my first job as a National Park Ranger. Two years later I was working in my dream park, Yellowstone, watching grizzly bears all summer and teaching visitors about them. That summer a new friend asked me how I was really doing. For the first time, I told someone the truth, and I finally started therapy.',
+  },
+  {
+    year: '2011',
+    title: 'Still here',
+    body: 'That October I went back to Arches and hiked the last trail I had walked on two legs, to Delicate Arch. Wall Arch had fallen since I saw it last. My leg was gone too. But the park and I were still here. More than thirty surgeries later, I still live with the effects every day, and I speak so that other people facing a life they didn\'t plan know they can keep going.',
+  },
+]
+
+export const bios = {
+  short:
+    'Nate Landon is a former National Park Ranger and a speaker on resilience and mental health. At 24, a sudden illness put him in a coma for nine days and cost him his left leg. Four years later he was a ranger, and he later worked in Yellowstone. He is based in Dallas, Texas.',
+  long:
+    "Nate Landon is a former National Park Ranger and a speaker on resilience, recovery and mental health. In 2005, days after winning the National Model Arab League championship, the 24-year-old University of Utah student collapsed at a Detroit airport with meningococcal septicemia. He spent nine days in a coma, lost his left leg below the knee, the toes on his right foot and fingers on both hands, went deaf in one ear, and needed a kidney transplant. Doctors told him he might never walk again. He walked a mile and a half on his first serious day on a prosthetic leg, finished his degree, earned a master's degree from Stephen F. Austin State University, and in 2009 achieved his childhood dream of becoming a National Park Ranger, later serving in Yellowstone. Nate speaks openly about the physical and mental sides of recovery, and about what it means to really ask someone how they are. He lives in Dallas, Texas.",
+}
+
+export const introScript =
+  "Our next speaker decided at six years old, watching a ranger ride through a campground in Kings Canyon, that he would become a National Park Ranger. At 24 he was on his way, until a sudden illness put him in a coma for nine days. He woke up to lose his left leg, the toes on his right foot, fingers on both hands, and the hearing in one ear. Doctors said he might never walk again. Four years later he was wearing the flat hat, and he went on to work in Yellowstone. He's here today to talk about what it really takes to keep going when the life you planned is gone. Please welcome Nate Landon."
+
+export const mediaPhotos = [
+  { src: '/images/portrait-canyon.jpg', alt: 'Nate in a dark hat and jacket in a red rock canyon at sunset', label: 'Portrait, canyon at sunset' },
+  { src: '/images/delicate-arch.jpg', alt: 'Nate smiling in front of Delicate Arch', label: 'At Delicate Arch' },
+  { src: '/images/ranger.jpg', alt: 'Nate in his National Park Service ranger uniform and flat hat', label: 'In ranger uniform' },
+  { src: '/images/under-the-arch.jpg', alt: 'Nate standing beneath a large sandstone arch', label: 'Beneath a sandstone arch' },
+]
+
+export const techNeeds = [
+  'A wireless microphone, lavalier or headset, so hands stay free.',
+  'A projector and screen with an HDMI connection, plus a wireless slide clicker.',
+  'A confidence monitor at the front of the stage, if available.',
+  'A sound and slide check at least 30 minutes before the session, with a technician present.',
+  'Stage access by ramp, or by stairs with a handrail.',
+  'For virtual events: the platform link and presenter instructions in advance, and a technical rehearsal.',
+]
