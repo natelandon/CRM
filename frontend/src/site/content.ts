@@ -7,6 +7,44 @@ export const site = {
   basedIn: 'Based in Dallas, Texas. Speaking in person across the US and virtually.',
 }
 
+export type Hero = { lines: string[]; subline: string }
+
+// Home page headline. To switch, replace `hero` with one of `heroAlternatives` below.
+export const hero: Hero = {
+  lines: ['Wall Arch fell.', 'I lost my leg.', "We're both still here."],
+  subline: 'Former park ranger. Speaker on resilience and mental health.',
+}
+
+// Other headlines considered (December 2026), kept in case Nate wants to change it.
+export const heroAlternatives: Record<string, Hero> = {
+  // The original version.
+  original: {
+    lines: ['Wall Arch fell.', 'I lost my leg.', 'The park and I are still here.'],
+    subline: 'Nate Landon is a former National Park Ranger who speaks about resilience and mental health.',
+  },
+  // Leads with the dream rather than the loss. Check the age: ranger job in 2009 at about 28.
+  sixYearOldsDream: {
+    lines: ['At six, I decided to become a park ranger.', 'At 24, I nearly died.', 'At 28, I put on the flat hat.'],
+    subline: 'Nate Landon speaks about resilience, recovery and mental health.',
+  },
+  // Echoes the "How Are You, Really?" talk; strongest for mental health and hospital audiences.
+  noOneAsked: {
+    lines: ['Everyone told me how well I was doing.', 'No one asked how I was.'],
+    subline: 'Nate Landon is a former park ranger and a speaker on mental health and recovery.',
+  },
+  // From physical therapy; lines up with the resilience talk.
+  stepsYouCanCount: {
+    lines: ['Two steps.', 'Then ten. Then forty-two.', 'Then a mile and a half.'],
+    subline: "Nate Landon, former National Park Ranger, on rebuilding a life you didn't plan.",
+  },
+  // Quietest; lets the photo carry the page.
+  stillHere: {
+    lines: ['Still here.'],
+    subline:
+      'Former park ranger Nate Landon on resilience, recovery, and the question that changed everything: "How are you, really?"',
+  },
+}
+
 export type Talk = {
   slug: 'how-are-you-really' | 'still-here'
   title: string

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { BookCta } from '@/components/site/book-cta'
-import { formats, talks } from '@/site/content'
+import { formats, hero, talks } from '@/site/content'
 
 export const Route = createFileRoute('/_site/')({
   component: Home,
@@ -13,13 +13,13 @@ function Home() {
       <section aria-label="Introduction" className="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-6 md:grid-cols-[1.1fr_1fr] md:gap-14 md:pt-10">
         <div className="md:py-10">
           <h1 className="text-[clamp(2.6rem,6.2vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
-            <span className="hero-line block">Wall Arch fell.</span>
-            <span className="hero-line block">I lost my leg.</span>
-            <span className="hero-line block">The park and I are still here.</span>
+            {hero.lines.map((line) => (
+              <span key={line} className="hero-line block">
+                {line}
+              </span>
+            ))}
           </h1>
-          <p className="mt-7 max-w-md text-stone">
-            Nate Landon is a former National Park Ranger who speaks about resilience and mental health.
-          </p>
+          <p className="mt-7 max-w-md text-stone">{hero.subline}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               to="/contact"
