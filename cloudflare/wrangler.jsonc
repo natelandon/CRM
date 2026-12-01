@@ -38,7 +38,8 @@
   ]
 
   // Secrets (set with `npx wrangler secret put NAME`, never committed):
-  //   DATABASE_URL       Npgsql connection string for Neon
+  //   DATABASE_URL           Neon pooled URL (from .env.local after `neon env pull`)
+  //   DATABASE_URL_UNPOOLED  Neon direct URL, used for migrations
   //   ADMIN_EMAIL        admin login, created on first start
   //   ADMIN_PASSWORD
   //   ANTHROPIC_API_KEY  optional: enables AI-tailored contract drafts

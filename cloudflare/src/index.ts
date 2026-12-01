@@ -8,6 +8,7 @@ export interface Env {
   ASSETS: Fetcher
   SPEAKER_API: DurableObjectNamespace<SpeakerApi>
   DATABASE_URL: string
+  DATABASE_URL_UNPOOLED: string
   ADMIN_EMAIL: string
   ADMIN_PASSWORD: string
   ANTHROPIC_API_KEY?: string
@@ -55,7 +56,10 @@ export class SpeakerApi extends DurableObject<Env> {
         env: {
           ASPNETCORE_ENVIRONMENT: 'Production',
           ASPNETCORE_URLS: `http://0.0.0.0:${PORT}`,
-          ConnectionStrings__Default: this.env.DATABASE_URL,
+          // Neon URLs, exactly as `neon env pull` writes them: pooled for app traffic,
+          // direct for migrations. The API converts them (see DatabaseConnection.cs).
+          DATABASE_URL: this.env.DATABASE_URL,
+          DATABASE_URL_UNPOOLED: this.env.DATABASE_URL_UNPOOLED,
           Admin__Email: this.env.ADMIN_EMAIL,
           Admin__Password: this.env.ADMIN_PASSWORD,
           Database__MigrateOnStartup: 'true',

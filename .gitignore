@@ -26,3 +26,4 @@ pgdata/
 
 # TanStack Router plugin scratch files
 frontend/.tanstack/
+.neon

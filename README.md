@@ -146,7 +146,7 @@ docker build -t speakersite .           # production image: API + built frontend
 
 - **Website:** the React app is served as static assets by a Cloudflare Worker (`cloudflare/`).
 - **API:** requests to `/api/*` go to the .NET API, which runs as a Cloudflare Container built from `SpeakerSite/Dockerfile.api` (API only, `basic` instance, sleeps after 15 idle minutes).
-- **Database:** Postgres on Neon. Migrations run on startup (`Database:MigrateOnStartup`).
+- **Database:** Postgres on Neon (`neon.ts`; `neon env pull` writes `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to `.env.local`). The app uses the pooled URL for traffic and the direct URL for the migrations it runs on startup (`Database:MigrateOnStartup`).
 - **Logins:** keys are stored in the database, so restarts don't sign anyone out.
 
 One-time setup (requires the Workers Paid plan):
@@ -155,7 +155,8 @@ One-time setup (requires the Workers Paid plan):
 cd cloudflare
 npm install
 npx wrangler login
-npx wrangler secret put DATABASE_URL        # Neon connection string (Npgsql format)
+npx wrangler secret put DATABASE_URL           # Neon pooled URL (from .env.local)
+npx wrangler secret put DATABASE_URL_UNPOOLED  # Neon direct URL, for migrations
 npx wrangler secret put ADMIN_EMAIL
 npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put ANTHROPIC_API_KEY   # optional: AI-tailored contract drafts

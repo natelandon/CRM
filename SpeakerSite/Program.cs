@@ -43,7 +43,7 @@ else
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+    options.UseNpgsql(DatabaseConnection.App(builder.Configuration)));
 
 builder.Services
     .AddIdentityCore<AppUser>()
@@ -117,9 +117,16 @@ app.UseForwardedHeaders();
 // in production only when Database:MigrateOnStartup is true (set for the single API container).
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
+    // Migrations use the direct (unpooled) connection when one is configured; see DatabaseConnection.
+    var migrationOptions = new DbContextOptionsBuilder<AppDbContext>()
+        .UseNpgsql(DatabaseConnection.Migrations(app.Configuration))
+        .Options;
+    await using (var migrationDb = new AppDbContext(migrationOptions))
+    {
+        await migrationDb.Database.MigrateAsync();
+    }
+
     using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
     await DbSeeder.SeedAdminAsync(scope.ServiceProvider);
 }
 
