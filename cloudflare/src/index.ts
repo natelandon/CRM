@@ -63,6 +63,9 @@ export class SpeakerApi extends DurableObject<Env> {
           Admin__Email: this.env.ADMIN_EMAIL,
           Admin__Password: this.env.ADMIN_PASSWORD,
           Database__MigrateOnStartup: 'true',
+          // ADMIN_PASSWORD is the source of truth: to reset the admin password, update the
+          // secret and redeploy (see DbSeeder.SyncPasswordAsync).
+          Admin__SyncPasswordOnStartup: 'true',
           ...(this.env.ANTHROPIC_API_KEY ? { Anthropic__ApiKey: this.env.ANTHROPIC_API_KEY } : {}),
         },
       })
