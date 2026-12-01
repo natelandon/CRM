@@ -33,9 +33,9 @@ function Home() {
           </div>
         </div>
         <img
-          src="/images/delicate-arch.jpg"
-          alt="Nate smiling in front of Delicate Arch in Arches National Park"
-          className="aspect-[4/5] w-full rounded-xl object-cover object-[22%_50%] md:aspect-auto md:object-[42%_50%] md:h-[min(78svh,42rem)]"
+          src="/images/ranger.jpg"
+          alt="Nate smiling in his National Park Service ranger uniform and flat hat, beside a marsh"
+          className="aspect-[4/5] w-full rounded-xl object-cover object-[46%_40%] md:aspect-auto md:h-[min(78svh,42rem)]"
           fetchPriority="high"
         />
       </section>
