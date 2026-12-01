@@ -37,17 +37,24 @@ public class ContractDraftWorker(ContractDraftQueue queue, IServiceScopeFactory 
             }
         }
 
-        await foreach (var contractId in queue.ReadAllAsync(stoppingToken))
+        try
         {
-            try
+            await foreach (var contractId in queue.ReadAllAsync(stoppingToken))
             {
-                using var scope = scopes.CreateScope();
-                await scope.ServiceProvider.GetRequiredService<ContractDraftService>().CompleteDraftAsync(contractId, stoppingToken);
+                try
+                {
+                    using var scope = scopes.CreateScope();
+                    await scope.ServiceProvider.GetRequiredService<ContractDraftService>().CompleteDraftAsync(contractId, stoppingToken);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogError(ex, "Contract draft worker failed on {ContractId}.", contractId);
+                }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogError(ex, "Contract draft worker failed on {ContractId}.", contractId);
-            }
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // Normal shutdown. Any unfinished drafts stay DraftPending and are re-queued on next start.
         }
     }
 }
