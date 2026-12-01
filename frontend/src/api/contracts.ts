@@ -18,6 +18,38 @@ export function contractsByEventQueryOptions(eventId: string) {
       if (!response.ok) throw error ?? new Error(`Request failed: ${response.status}`)
       return data
     },
+    // While a draft is being written in the background, poll until it's done.
+    refetchInterval: (query) => (query.state.data?.some((c) => c.draftPending) ? 1500 : false),
+  })
+}
+
+export function useGenerateDraftMutation(eventId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error, response } = await client.POST('/api/contracts/draft', {
+        params: { query: { eventId } },
+      })
+      if (!response.ok) throw error ?? new Error(`Request failed: ${response.status}`)
+      return data
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['contracts', 'byEvent', eventId], exact: true }),
+  })
+}
+
+export function useRegenerateDraftMutation(eventId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error, response } = await client.POST('/api/contracts/{id}/regenerate', {
+        params: { path: { id } },
+      })
+      if (!response.ok) throw error ?? new Error(`Request failed: ${response.status}`)
+      return data
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['contracts', 'byEvent', eventId], exact: true }),
   })
 }
 

@@ -16,6 +16,7 @@ The CRM also has optional fields for fair-market-value notes and CMS Open Paymen
 | **Frontend** | React 19 · TypeScript · Vite · TanStack Router (file-based) · TanStack Query |
 | **UI** | Tailwind CSS v4 · shadcn/ui (Base UI) |
 | **API contract** | OpenAPI document from the API → `openapi-typescript` → typed `openapi-fetch` client |
+| **AI** | Claude (`claude-opus-5-5`) through the official Anthropic .NET SDK, with structured JSON output and server-side fallback if a request is declined |
 | **Tests** | xUnit (backend) · oxlint and `tsc` (frontend) · Playwright-driven end-to-end checks during development |
 | **Packaging** | Multi-stage `Dockerfile` (the built frontend is served by the API from `wwwroot`) · `docker-compose` for Postgres and Mailpit |
 
@@ -46,6 +47,12 @@ The CRM also has optional fields for fair-market-value notes and CMS Open Paymen
     - an overdue invoice
   - Each automatic task is created only once, and dismissing it keeps it gone.
 - **Notes and activity:** leads, events and contacts each show a timeline of dated notes and completed tasks.
+- **Contract drafts:**
+  - When an independent booking is confirmed, the CRM drafts a speaking agreement from a fixed template (`Features/Contracts/Drafting/speaking-agreement.md`) and adds a "Review contract draft" task.
+  - If an Anthropic API key is set, Claude tailors four sections (travel, AV, recording, cancellation) from the event's contract notes. Without a key, the standard clauses are used.
+  - Claude receives only the date, venue, fee and contract notes, never names or contact details. Those are filled in on the server.
+  - Drafting runs in the background, and failed or declined AI requests fall back to the standard clauses. Nothing is sent to a client automatically.
+  - Sponsored engagements are skipped, because the sponsor provides the contract.
 - **Compliance tracking:**
   - fair-market-value notes explaining how each fee was set
   - an Open Payments checkbox, which then requires the name of the reporting company
@@ -92,6 +99,9 @@ cd SpeakerSite
 dotnet user-secrets set "Admin:Email" "you@example.com"
 dotnet user-secrets set "Admin:Password" "choose-a-dev-password"
 
+# Optional: enable AI-tailored contract drafts (otherwise drafts use the standard clauses)
+dotnet user-secrets set "Anthropic:ApiKey" "<your Anthropic API key>"
+
 # 3. Run the API on http://localhost:5263 (in Development it applies migrations and seeds the admin automatically)
 dotnet run --launch-profile http
 
@@ -121,7 +131,7 @@ docker build -t speakersite .           # production image: API + built frontend
 - [x] **Phase 3:** leads pipeline and public inquiry form
 - [x] **Phase 4:** events, contracts, invoices, payments and compliance tracking
 - [x] **Phase 5:** follow-ups, automatic tasks, a "Today" view and a notes timeline
-- [ ] **AI contract drafts:** a contract drafted from the event details when a booking is confirmed, for review before it's sent
+- [x] **AI contract drafts:** a contract drafted from the event details when a booking is confirmed, for review before it's sent
 - [ ] **Public site:** Home and About, Talks (mental health and recovery, resilience), media kit, and a fee estimate by event type on the inquiry form
 - [ ] **Email:** auto-reply to inquiries, templated emails, and email history on each contact
 - [ ] **Online contracts and payments:** e-signature and online invoice payment

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SpeakerSite.Data;
 using SpeakerSite.Domain;
+using SpeakerSite.Features.Contracts.Drafting;
 
 namespace SpeakerSite.Features.Events;
 
@@ -21,6 +22,9 @@ public record EventDto(
     string? FairMarketValueNotes,
     bool OpenPaymentsReportable,
     string? ReportingPayerName,
+    bool IsSponsored,
+    string? SponsorName,
+    string? ContractNotes,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 
@@ -35,7 +39,10 @@ public record SaveEventRequest(
     string? Notes,
     string? FairMarketValueNotes = null,
     bool OpenPaymentsReportable = false,
-    string? ReportingPayerName = null);
+    string? ReportingPayerName = null,
+    bool IsSponsored = false,
+    string? SponsorName = null,
+    string? ContractNotes = null);
 
 public static class EventsEndpoints
 {
@@ -59,7 +66,7 @@ public static class EventsEndpoints
             .Produces<EventDto>()
             .Produces(StatusCodes.Status404NotFound);
 
-        group.MapPost("/", async (SaveEventRequest request, AppDbContext db) =>
+        group.MapPost("/", async (SaveEventRequest request, AppDbContext db, ContractDraftQueue drafts) =>
         {
             if (Validate(request) is { } invalid) return invalid;
 
@@ -82,11 +89,16 @@ public static class EventsEndpoints
                 FairMarketValueNotes = request.FairMarketValueNotes,
                 OpenPaymentsReportable = request.OpenPaymentsReportable,
                 ReportingPayerName = request.ReportingPayerName,
+                IsSponsored = request.IsSponsored,
+                SponsorName = request.IsSponsored ? request.SponsorName : null,
+                ContractNotes = request.ContractNotes,
                 CreatedAt = now,
                 UpdatedAt = now,
             };
             db.Events.Add(ev);
+            var draft = QueueDraftIfNeeded(db, null, ev, hasContracts: false, now);
             await db.SaveChangesAsync();
+            if (draft is not null) drafts.Enqueue(draft.Id);
             await db.Entry(ev).Reference(e => e.Contact).LoadAsync();
             await db.Entry(ev).Reference(e => e.Organization).LoadAsync();
             return Results.Created($"/api/events/{ev.Id}", ToDto(ev));
@@ -94,13 +106,14 @@ public static class EventsEndpoints
         .Produces<EventDto>(StatusCodes.Status201Created)
         .ProducesValidationProblem();
 
-        group.MapPut("/{id:guid}", async (Guid id, SaveEventRequest request, AppDbContext db) =>
+        group.MapPut("/{id:guid}", async (Guid id, SaveEventRequest request, AppDbContext db, ContractDraftQueue drafts) =>
         {
             if (Validate(request) is { } invalid) return invalid;
 
             var ev = await db.Events.Include(e => e.Contact).Include(e => e.Organization)
                 .FirstOrDefaultAsync(e => e.Id == id);
             if (ev is null) return Results.NotFound();
+            var previousStatus = ev.Status;
 
             ev.Title = request.Title;
             ev.EventDate = request.EventDate;
@@ -112,8 +125,15 @@ public static class EventsEndpoints
             ev.FairMarketValueNotes = request.FairMarketValueNotes;
             ev.OpenPaymentsReportable = request.OpenPaymentsReportable;
             ev.ReportingPayerName = request.OpenPaymentsReportable ? request.ReportingPayerName : null;
+            ev.IsSponsored = request.IsSponsored;
+            ev.SponsorName = request.IsSponsored ? request.SponsorName : null;
+            ev.ContractNotes = request.ContractNotes;
             ev.UpdatedAt = DateTimeOffset.UtcNow;
+
+            var hasContracts = await db.Contracts.AnyAsync(c => c.EventId == ev.Id);
+            var draft = QueueDraftIfNeeded(db, previousStatus, ev, hasContracts, ev.UpdatedAt);
             await db.SaveChangesAsync();
+            if (draft is not null) drafts.Enqueue(draft.Id);
             return Results.Ok(ToDto(ev));
         })
         .Produces<EventDto>()
@@ -145,11 +165,23 @@ public static class EventsEndpoints
         return group;
     }
 
+    // Adds a pending draft contract (saved with the event) when the event has just been
+    // confirmed. The caller enqueues it for the background drafter after saving.
+    private static Contract? QueueDraftIfNeeded(AppDbContext db, EventStatus? previousStatus, Event ev, bool hasContracts, DateTimeOffset now)
+    {
+        if (!ContractDraftService.ShouldAutoDraft(previousStatus, ev, hasContracts)) return null;
+        var draft = ContractDraftService.NewPendingDraft(ev.Id, now);
+        db.Contracts.Add(draft);
+        return draft;
+    }
+
     private static IResult? Validate(SaveEventRequest r)
     {
         var errors = new Dictionary<string, string[]>();
         if (string.IsNullOrWhiteSpace(r.Title)) errors["title"] = ["Title is required."];
         if (r.Fee is < 0) errors["fee"] = ["Fee can't be negative."];
+        if (r.IsSponsored && string.IsNullOrWhiteSpace(r.SponsorName))
+            errors["sponsorName"] = ["Name the sponsor for sponsored events."];
         if (r.OpenPaymentsReportable && string.IsNullOrWhiteSpace(r.ReportingPayerName))
             errors["reportingPayerName"] = ["Name the reporting company for Open Payments events."];
         return errors.Count > 0 ? Results.ValidationProblem(errors) : null;
@@ -159,5 +191,6 @@ public static class EventsEndpoints
         e.Id, e.LeadId, e.ContactId, $"{e.Contact!.FirstName} {e.Contact.LastName}",
         e.OrganizationId, e.Organization?.Name, e.Title, e.EventDate, e.Venue, e.Location,
         e.Fee, e.Status, e.Notes, e.FairMarketValueNotes, e.OpenPaymentsReportable, e.ReportingPayerName,
+        e.IsSponsored, e.SponsorName, e.ContractNotes,
         e.CreatedAt, e.UpdatedAt);
 }

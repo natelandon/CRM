@@ -60,6 +60,9 @@ export function useUpdateEventMutation(id: string) {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['events'], exact: true })
       if (data) queryClient.setQueryData(['events', id], data)
+      // Confirming an event can create a contract draft, and dates drive automatic follow-ups.
+      queryClient.invalidateQueries({ queryKey: ['contracts', 'byEvent', id], exact: true })
+      queryClient.invalidateQueries({ queryKey: ['followups'] })
     },
   })
 }

@@ -29,6 +29,13 @@ public class Event
     public EventStatus Status { get; set; }
     public string? Notes { get; set; }
 
+    // Sponsored engagements (e.g. a pharma speaker program) come with the sponsor's own
+    // paperwork, so no contract draft is generated for them.
+    public bool IsSponsored { get; set; }
+    public string? SponsorName { get; set; }
+    // The only free-text notes the AI contract drafter sees. Keep names and private details out.
+    public string? ContractNotes { get; set; }
+
     // Compliance tracking for pharma/medical-device sponsored talks.
     // How the fee was justified as fair market value (hourly rate, tier, prep time, etc.).
     public string? FairMarketValueNotes { get; set; }

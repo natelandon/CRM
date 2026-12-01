@@ -1002,6 +1002,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contracts/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query: {
+                    eventId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractDto"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contracts/{id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/invoices": {
         parameters: {
             query?: never;
@@ -1774,8 +1873,14 @@ export interface components {
             sentAt: string | null;
             /** Format: date-time */
             signedAt: string | null;
+            isGeneratedDraft: boolean;
+            aiTailored: boolean;
+            draftPending: boolean;
+            reviewNotes: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         /** @enum {unknown} */
         ContractStatus: "Draft" | "Sent" | "Signed" | "Void";
@@ -1823,6 +1928,9 @@ export interface components {
             fairMarketValueNotes: string | null;
             openPaymentsReportable: boolean;
             reportingPayerName: string | null;
+            isSponsored: boolean;
+            sponsorName: string | null;
+            contractNotes: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1933,7 +2041,7 @@ export interface components {
             createdAt: string;
         };
         /** @enum {unknown|null} */
-        NullableOfFollowUpRule: "InquiryReply" | "StalledLead" | "EventPrep" | "EventWrapUp" | "OverdueInvoice" | null;
+        NullableOfFollowUpRule: "InquiryReply" | "StalledLead" | "EventPrep" | "EventWrapUp" | "OverdueInvoice" | "ContractReview" | null;
         /** @enum {unknown|null} */
         NullableOfNatureOfPayment: "SpeakerFeeNonAccredited" | "SpeakerFeeAccreditedCe" | "Honoraria" | "ConsultingFee" | "TravelAndLodging" | "FoodAndBeverage" | "Other" | null;
         /**
@@ -2018,6 +2126,12 @@ export interface components {
             openPaymentsReportable: boolean;
             /** @default null */
             reportingPayerName: string | null;
+            /** @default false */
+            isSponsored: boolean;
+            /** @default null */
+            sponsorName: string | null;
+            /** @default null */
+            contractNotes: string | null;
         };
         SaveInvoiceRequest: {
             invoiceNumber: string;

@@ -41,6 +41,9 @@ export function EventForm({
   const [fmvNotes, setFmvNotes] = useState(defaultValues?.fairMarketValueNotes ?? '')
   const [reportable, setReportable] = useState(defaultValues?.openPaymentsReportable ?? false)
   const [payerName, setPayerName] = useState(defaultValues?.reportingPayerName ?? '')
+  const [sponsored, setSponsored] = useState(defaultValues?.isSponsored ?? false)
+  const [sponsorName, setSponsorName] = useState(defaultValues?.sponsorName ?? '')
+  const [contractNotes, setContractNotes] = useState(defaultValues?.contractNotes ?? '')
 
   const contactItems = Object.fromEntries(
     (contacts ?? []).map((c) => [c.id, `${c.firstName} ${c.lastName}`]),
@@ -63,6 +66,9 @@ export function EventForm({
           fairMarketValueNotes: fmvNotes || null,
           openPaymentsReportable: reportable,
           reportingPayerName: reportable ? payerName || null : null,
+          isSponsored: sponsored,
+          sponsorName: sponsored ? sponsorName || null : null,
+          contractNotes: contractNotes || null,
         })
       }}
     >
@@ -131,6 +137,45 @@ export function EventForm({
         <Label htmlFor="notes">Notes</Label>
         <Textarea id="notes" value={notes ?? ''} onChange={(e) => setNotes(e.target.value)} />
       </div>
+      <fieldset className="flex flex-col gap-3 rounded-lg border p-4">
+        <legend className="px-1 text-sm font-medium">Booking &amp; contract</legend>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            checked={sponsored}
+            onChange={(e) => setSponsored(e.target.checked)}
+          />
+          Sponsored engagement (the sponsor provides the contract)
+        </label>
+        {sponsored && (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="sponsorName">Sponsor</Label>
+            <Input
+              id="sponsorName"
+              value={sponsorName ?? ''}
+              onChange={(e) => setSponsorName(e.target.value)}
+              required
+            />
+          </div>
+        )}
+        {!sponsored && (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="contractNotes">Contract notes</Label>
+            <Textarea
+              id="contractNotes"
+              aria-describedby="contractNotesHint"
+              placeholder="e.g. Virtual event, two 45-minute sessions, client wants to record for internal training"
+              value={contractNotes ?? ''}
+              onChange={(e) => setContractNotes(e.target.value)}
+            />
+            <p id="contractNotesHint" className="text-xs text-muted-foreground">
+              Used to tailor the contract draft when this event is confirmed. These notes are sent to the AI service, so
+              leave out names and private details.
+            </p>
+          </div>
+        )}
+      </fieldset>
       <fieldset className="flex flex-col gap-3 rounded-lg border p-4">
         <legend className="px-1 text-sm font-medium">Compliance</legend>
         <div className="flex flex-col gap-1.5">

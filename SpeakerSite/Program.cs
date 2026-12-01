@@ -7,6 +7,7 @@ using SpeakerSite.Domain;
 using SpeakerSite.Features.Auth;
 using SpeakerSite.Features.Contacts;
 using SpeakerSite.Features.Contracts;
+using SpeakerSite.Features.Contracts.Drafting;
 using SpeakerSite.Features.Events;
 using SpeakerSite.Features.FollowUps;
 using SpeakerSite.Features.Invoices;
@@ -20,6 +21,22 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CrmClock>();
+
+// Contract drafting: Claude tailors clauses when an Anthropic API key is configured
+// (user-secrets / env: Anthropic:ApiKey); otherwise drafts use the standard clauses.
+builder.Services.Configure<ContractDraftingOptions>(builder.Configuration.GetSection("Contracts"));
+builder.Services.AddScoped<ContractDraftService>();
+builder.Services.AddSingleton<ContractDraftQueue>();
+builder.Services.AddHostedService<ContractDraftWorker>();
+if (builder.Configuration["Anthropic:ApiKey"] is { Length: > 0 } anthropicKey)
+{
+    builder.Services.AddSingleton(new Anthropic.AnthropicClient { ApiKey = anthropicKey });
+    builder.Services.AddScoped<IContractClauseWriter, ClaudeClauseWriter>();
+}
+else
+{
+    builder.Services.AddScoped<IContractClauseWriter, StandardClauseWriter>();
+}
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<AppDbContext>(options =>

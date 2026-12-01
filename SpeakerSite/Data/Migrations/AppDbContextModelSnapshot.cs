@@ -266,13 +266,25 @@ namespace SpeakerSite.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("AiTailored")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("DraftPending")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("FileUrl")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsGeneratedDraft")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ReviewNotes")
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset?>("SentAt")
@@ -307,6 +319,9 @@ namespace SpeakerSite.Data.Migrations
                     b.Property<Guid>("ContactId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ContractNotes")
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -318,6 +333,9 @@ namespace SpeakerSite.Data.Migrations
 
                     b.Property<decimal?>("Fee")
                         .HasColumnType("numeric");
+
+                    b.Property<bool>("IsSponsored")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("LeadId")
                         .HasColumnType("uuid");
@@ -335,6 +353,9 @@ namespace SpeakerSite.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("ReportingPayerName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorName")
                         .HasColumnType("text");
 
                     b.Property<string>("Status")

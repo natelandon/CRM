@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using SpeakerSite.Data;
 using SpeakerSite.Domain;
+using SpeakerSite.Features.Contracts.Drafting;
+using SpeakerSite.Features.FollowUps;
 
 namespace SpeakerSite.Features.Contracts;
 
@@ -12,7 +14,12 @@ public record ContractDto(
     string? Terms,
     DateTimeOffset? SentAt,
     DateTimeOffset? SignedAt,
-    DateTimeOffset CreatedAt);
+    bool IsGeneratedDraft,
+    bool AiTailored,
+    bool DraftPending,
+    string? ReviewNotes,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
 
 public record SaveContractRequest(ContractStatus Status, string? FileUrl, string? Terms);
 
@@ -66,6 +73,11 @@ public static class ContractsEndpoints
         {
             var contract = await db.Contracts.FindAsync(id);
             if (contract is null) return Results.NotFound();
+            if (contract.DraftPending)
+            {
+                return Results.Problem("This contract is still being drafted. Try again in a moment.",
+                    statusCode: StatusCodes.Status409Conflict);
+            }
 
             var now = DateTimeOffset.UtcNow;
             if (request.Status == ContractStatus.Sent && contract.SentAt is null) contract.SentAt = now;
@@ -93,9 +105,53 @@ public static class ContractsEndpoints
         .Produces(StatusCodes.Status204NoContent)
         .Produces(StatusCodes.Status404NotFound);
 
+        // Draft a contract for an event on demand (e.g. the auto-draft was skipped or deleted).
+        group.MapPost("/draft", async (Guid eventId, AppDbContext db, ContractDraftQueue drafts, CrmClock clock) =>
+        {
+            var ev = await db.Events.FindAsync(eventId);
+            if (ev is null) return Results.BadRequest("Event not found.");
+            if (ev.IsSponsored)
+            {
+                return Results.Problem("Sponsored events use the sponsor's paperwork, so no draft is generated.",
+                    statusCode: StatusCodes.Status409Conflict);
+            }
+
+            var draft = ContractDraftService.NewPendingDraft(ev.Id, clock.Now);
+            db.Contracts.Add(draft);
+            await db.SaveChangesAsync();
+            drafts.Enqueue(draft.Id);
+            return Results.Accepted($"/api/contracts/{draft.Id}", ToDto(draft));
+        })
+        .Produces<ContractDto>(StatusCodes.Status202Accepted)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        // Re-draft a generated contract, e.g. after editing the event's contract notes.
+        // Only while it's still an unsent draft, so nothing that went to a client is overwritten.
+        group.MapPost("/{id:guid}/regenerate", async (Guid id, AppDbContext db, ContractDraftQueue drafts, CrmClock clock) =>
+        {
+            var contract = await db.Contracts.FindAsync(id);
+            if (contract is null) return Results.NotFound();
+            if (!contract.IsGeneratedDraft || contract.Status != ContractStatus.Draft)
+            {
+                return Results.Problem("Only unsent generated drafts can be regenerated.",
+                    statusCode: StatusCodes.Status409Conflict);
+            }
+            if (contract.DraftPending) return Results.Accepted($"/api/contracts/{id}", ToDto(contract));
+
+            contract.DraftPending = true;
+            contract.UpdatedAt = clock.Now;
+            await db.SaveChangesAsync();
+            drafts.Enqueue(contract.Id);
+            return Results.Accepted($"/api/contracts/{id}", ToDto(contract));
+        })
+        .Produces<ContractDto>(StatusCodes.Status202Accepted)
+        .Produces(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
         return group;
     }
 
     private static ContractDto ToDto(Contract c) =>
-        new(c.Id, c.EventId, c.Status, c.FileUrl, c.Terms, c.SentAt, c.SignedAt, c.CreatedAt);
+        new(c.Id, c.EventId, c.Status, c.FileUrl, c.Terms, c.SentAt, c.SignedAt,
+            c.IsGeneratedDraft, c.AiTailored, c.DraftPending, c.ReviewNotes, c.CreatedAt, c.UpdatedAt);
 }

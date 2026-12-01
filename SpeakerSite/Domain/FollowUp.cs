@@ -8,6 +8,7 @@ public enum FollowUpRule
     EventPrep,
     EventWrapUp,
     OverdueInvoice,
+    ContractReview,
 }
 
 // A to-do with a due date. It can hang off a lead, event, contact or invoice, or stand alone.
