@@ -59,10 +59,15 @@ function MediaKit() {
 
         <Section id="photos" title="Photos">
           <p className="text-[0.95rem] text-stone">Approved for promoting your event. Please credit Nate Landon.</p>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {mediaPhotos.map((photo) => (
               <li key={photo.src}>
-                <img src={photo.src} alt={photo.alt} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  className="aspect-square w-full rounded-xl object-cover object-[50%_25%]"
+                />
                 <div className="mt-3 flex items-center justify-between gap-4">
                   <span className="text-[0.95rem]">{photo.label}</span>
                   <a

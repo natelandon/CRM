@@ -114,9 +114,11 @@ export const introScript =
   "Our next speaker decided at six years old, watching a ranger ride through a campground in Kings Canyon, that he would become a National Park Ranger. At 24 he was on his way, until a sudden illness put him in a coma for nine days. He woke up to lose his left leg, the toes on his right foot, fingers on both hands, and the hearing in one ear. Doctors said he might never walk again. Four years later he was wearing the flat hat, and he went on to work in Yellowstone. He's here today to talk about what it really takes to keep going when the life you planned is gone. Please welcome Nate Landon."
 
 export const mediaPhotos = [
-  { src: '/images/portrait-canyon.jpg', alt: 'Nate in a dark hat and jacket in a red rock canyon at sunset', label: 'Portrait, canyon at sunset' },
-  { src: '/images/delicate-arch.jpg', alt: 'Nate smiling in front of Delicate Arch', label: 'At Delicate Arch' },
+  { src: '/images/headshot-relaxed.jpg', alt: 'Nate smiling in a patterned shirt', label: 'Headshot' },
+  { src: '/images/portrait-fedora.jpg', alt: 'Close portrait of Nate in a brown fedora and glasses', label: 'Portrait in a fedora' },
   { src: '/images/ranger.jpg', alt: 'Nate in his National Park Service ranger uniform and flat hat', label: 'In ranger uniform' },
+  { src: '/images/delicate-arch.jpg', alt: 'Nate smiling in front of Delicate Arch', label: 'At Delicate Arch' },
+  { src: '/images/portrait-canyon.jpg', alt: 'Nate in a dark hat and jacket in a red rock canyon at sunset', label: 'Canyon at sunset' },
   { src: '/images/under-the-arch.jpg', alt: 'Nate standing beneath a large sandstone arch', label: 'Beneath a sandstone arch' },
 ]
 
