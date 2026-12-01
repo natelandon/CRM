@@ -1,0 +1,128 @@
+# SpeakerSite: a speaking website with its own CRM
+
+A public website for a professional speaker plus a private admin CRM that runs the booking business behind it. A visitor fills in the inquiry form, which creates a lead in the CRM. The lead is worked through the pipeline and becomes a booked event, and that event carries the contract, invoices, payments and compliance details.
+
+The speaker's audience includes pharmaceutical companies and hospitals, so the CRM also tracks fair-market-value notes and CMS Open Payments (Sunshine Act) details, which pharma-sponsored speaking engagements require.
+
+> **Status:** in active development. The CRM core (phases 1–4) is done. The public site pages and the CRM features below are next.
+
+## Tech stack
+
+| Layer | Choices |
+|---|---|
+| **API** | .NET 9 minimal APIs, organized by feature (`Features/<Area>/…Endpoints.cs`) |
+| **Data** | PostgreSQL 16 · Entity Framework Core 9 (Npgsql) · code-first migrations |
+| **Auth** | ASP.NET Core Identity with cookie auth (`SameSite=Strict`) and an `AdminOnly` policy |
+| **Frontend** | React 19 · TypeScript · Vite · TanStack Router (file-based) · TanStack Query |
+| **UI** | Tailwind CSS v4 · shadcn/ui (Base UI) |
+| **API contract** | OpenAPI document from the API → `openapi-typescript` → typed `openapi-fetch` client |
+| **Tests** | xUnit (backend) · oxlint and `tsc` (frontend) · Playwright-driven end-to-end checks during development |
+| **Packaging** | Multi-stage `Dockerfile` (the built frontend is served by the API from `wwwroot`) · `docker-compose` for Postgres and Mailpit |
+
+## Features
+
+### Public site
+- **Inquiry form** (`/contact`): saves the visitor as a contact (updating them if their email already exists), adds their organization if they name one, and creates a lead in the pipeline. Spam protection:
+  - a hidden honeypot field that only bots fill in
+  - a limit of 5 submissions per hour
+
+### Admin CRM (`/admin`, sign-in required)
+- **Contacts and organizations:** add, edit and delete both, and link each contact to an organization.
+- **Leads pipeline:** a board with columns New → Contacted → Proposal sent → Negotiating → Booked / Lost. You change a lead's stage on its card.
+- **Lead → event conversion:** one click turns a lead into a tentative event, copying over the requested date, location and budget. Clicking twice can't create a duplicate event.
+- **Events:** title, date, venue, fee and status (Tentative / Confirmed / Completed / Cancelled), with the event's contracts and invoices on the same page.
+- **Contracts:** status Draft → Sent → Signed / Void. The date sent and date signed are recorded automatically.
+- **Invoices and payments:**
+  - Record payments as they come in; the status (Sent → Partially paid → Paid) updates itself from the total paid.
+  - Invoice numbers must be unique, and payments must be positive and can't go on a voided invoice.
+  - An event can't be deleted once money has been recorded against it.
+- **Compliance tracking:**
+  - fair-market-value notes explaining how each fee was set
+  - an Open Payments checkbox, which then requires the name of the reporting company
+  - an Open Payments category per invoice (speaker fee, accredited CE, honoraria, travel and lodging, …)
+
+### Data model
+
+```mermaid
+erDiagram
+    Organization ||--o{ Contact : employs
+    Contact ||--o{ Lead : submits
+    Lead |o--o| Event : "converts to"
+    Contact ||--o{ Event : "primary contact"
+    Event ||--o{ Contract : has
+    Event ||--o{ Invoice : bills
+    Invoice ||--o{ Payment : receives
+```
+
+## Design decisions
+
+- **The API defines the frontend's types.** The frontend's API types are generated from the API's OpenAPI document (`npm run gen:api`), so a backend change that breaks the frontend fails `tsc` instead of failing at runtime.
+- **Code is organized by feature, not by layer.** Each area (Leads, Events, Invoices, …) keeps its request/response types, endpoints and rules in one folder. Data-transfer records keep the database models out of the API.
+- **Enums are stored as strings.** Status values read clearly in Postgres and in API responses, instead of appearing as bare numbers.
+- **Invoice status is calculated, not typed in.** `InvoiceStatusCalculator` sets Sent, Partially paid or Paid from the payments recorded. It never changes Draft or Void, which only the admin sets.
+- **Money records are protected.** A database-level unique index enforces invoice numbers, payment rules are checked on the server, and an event with payments can't be deleted.
+- **Errors are standard and visible.** The API returns RFC 9110 problem details, and the admin shows them on screen.
+
+## Running locally
+
+**Prerequisites:** .NET 9 SDK, Node 22+, Docker.
+
+```bash
+# 1. Start Postgres (port 5433) and Mailpit (UI on http://localhost:8025)
+docker compose up -d
+
+# 2. Create the admin account the API seeds on first run (stored outside the repo)
+cd SpeakerSite
+dotnet user-secrets set "Admin:Email" "you@example.com"
+dotnet user-secrets set "Admin:Password" "choose-a-dev-password"
+
+# 3. Run the API on http://localhost:5263 (in Development it applies migrations and seeds the admin automatically)
+dotnet run --launch-profile http
+
+# 4. In another terminal, run the frontend on http://localhost:5173 (it forwards /api requests to the API)
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 for the public site and http://localhost:5173/admin for the CRM.
+
+**Useful commands**
+
+```bash
+npm run gen:api                         # regenerate the typed API client (API must be running)
+dotnet test                             # backend tests
+dotnet ef migrations add <Name> --project SpeakerSite
+docker build -t speakersite .           # production image: API + built frontend
+```
+
+> **Port 5433 already in use?** If you have a local Postgres installed (for example via Homebrew) on the same port, point the app at Docker's database with `ConnectionStrings__Default=...;Port=<other port>` and change the port mapping in `docker-compose.yml`.
+
+## Roadmap
+
+- [x] **Phase 1:** domain foundation, cookie auth, protected admin area
+- [x] **Phase 2:** contacts and organizations
+- [x] **Phase 3:** leads pipeline and public inquiry form
+- [x] **Phase 4:** events, contracts, invoices, payments and compliance tracking
+- [ ] **Phase 5:** follow-ups and reminders, with a "Today" view of overdue and due tasks
+- [ ] **Public site:** Home and About, Talks (healthcare, leadership, personal story), media kit, and a fee estimate by event type on the inquiry form
+- [ ] **Email:** auto-reply to inquiries, templated emails, and email history on each contact
+- [ ] **Online contracts and payments:** e-signature and online invoice payment
+- [ ] **Dashboard and reports:** pipeline value, booked revenue by month, lead sources, and an Open Payments export
+- [ ] **Deployment:** Cloudflare in front, with the API in a container or on serverless hosting
+
+## Project layout
+
+```
+SpeakerSite/            .NET 9 API
+  Domain/               Entity models
+  Data/                 Database context, seed data, migrations
+  Features/<Area>/      Endpoints, data-transfer records and rules for each area
+SpeakerSite.Tests/      xUnit tests
+frontend/               React + Vite app
+  src/routes/           TanStack file-based routes (public + /admin)
+  src/api/              Generated schema + TanStack Query hooks
+  src/components/       Forms, panels, shadcn/ui primitives
+Dockerfile              Builds frontend + API into one runtime image
+docker-compose.yml      Postgres + Mailpit for local development
+```
