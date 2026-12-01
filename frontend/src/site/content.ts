@@ -1,6 +1,7 @@
 // All public-site copy lives here so it can be edited without touching layout code.
-// Rule for this site: tell the survival story, but never promote vaccines or vaccine talks
-// (those engagements are handled exclusively under a separate sponsor contract).
+// Rules for this site: talks are unbranded. Never name a vaccine company, brand or product, and
+// never present Nate as speaking for one. (He may give unbranded talks, including on
+// prevention, and must never speak for any vaccine company other than GSK.)
 
 export const site = {
   name: 'Nate Landon',
@@ -46,7 +47,7 @@ export const heroAlternatives: Record<string, Hero> = {
 }
 
 export type Talk = {
-  slug: 'how-are-you-really' | 'still-here'
+  slug: 'how-are-you-really' | 'still-here' | 'lose-a-limb'
   title: string
   theme: string
   summary: string
@@ -92,6 +93,24 @@ export const talks: Talk[] = [
     audiences:
       'Hospitals and care teams, patient and family groups, employee wellbeing programs, and colleges.',
     photo: { src: '/images/canyon-overlook.jpg', alt: 'Nate sitting alone on red rock, looking out over a wide canyon', focus: '75% 50%' },
+  },
+  {
+    slug: 'lose-a-limb',
+    title: 'If You Had to Lose a Limb',
+    theme: 'Healthcare and prevention',
+    summary:
+      'A firsthand account of meningococcal disease, from a layover in Detroit to amputations, a kidney transplant and twenty years of recovery, for the people who work to prevent it.',
+    story:
+      "I open with a question: if you had to lose a limb, which one would you choose? Then I tell the story of the day that choice was made for me. This talk gives healthcare audiences the patient's view of a rare, fast-moving disease and its lifelong effects, physical, mental and financial, and closes with why the everyday work of prevention matters, even when you never see the results. It carries no company or product messaging.",
+    takeaways: [
+      "What meningococcal disease looks like from the patient's side, from the first symptoms to the years after.",
+      'Why a rare disease still matters: its effects last a lifetime.',
+      'The mental health toll that follows the physical recovery, and how care teams can ask about it.',
+      'Why prevention work counts even when you never learn whose life it changed.',
+    ],
+    audiences:
+      'Hospitals and clinics, public health departments, immunization and infectious disease conferences, and nursing, medical and pharmacy schools.',
+    photo: { src: '/images/portrait-canyon.jpg', alt: 'Nate in a dark hat and jacket in a red rock canyon at sunset', focus: '50% 30%' },
   },
 ]
 

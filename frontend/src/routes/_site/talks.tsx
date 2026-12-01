@@ -13,7 +13,7 @@ function Talks() {
       <div className="mx-auto max-w-6xl px-6 pt-16">
         <h1 className="text-[clamp(2.4rem,5.5vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Talks</h1>
         <p className="mt-5 max-w-2xl text-stone">
-          Two talks, both drawn from Nate&apos;s own recovery. Each can be a keynote, a longer workshop, or delivered
+          Three talks, all drawn from Nate&apos;s own recovery. Each can be a keynote, a longer workshop, or delivered
           virtually, and is tailored to your audience.
         </p>
       </div>

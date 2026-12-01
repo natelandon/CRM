@@ -136,7 +136,7 @@ docker build -t speakersite .           # production image: API + built frontend
 - [x] **Phase 4:** events, contracts, invoices, payments and compliance tracking
 - [x] **Phase 5:** follow-ups, automatic tasks, a "Today" view and a notes timeline
 - [x] **AI contract drafts:** a contract drafted from the event details when a booking is confirmed, for review before it's sent
-- [x] **Public site:** Home, About (the full story as a timeline), Talks (mental health and recovery, resilience), a media kit, and the booking form
+- [x] **Public site:** Home, About (the full story as a timeline), Talks (resilience; mental health and recovery; an unbranded healthcare and prevention talk), a media kit, and the booking form
 - [ ] **Email:** auto-reply to inquiries, templated emails, and email history on each contact
 - [ ] **Online contracts and payments:** e-signature and online invoice payment
 - [ ] **Dashboard and reports:** pipeline value, booked revenue by month, lead sources, and an Open Payments export
