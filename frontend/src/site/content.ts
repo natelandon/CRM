@@ -73,7 +73,7 @@ export const talks: Talk[] = [
       "Change isn't the end of the story. Parks change, people change, and both endure.",
     ],
     audiences: 'Companies, conferences, schools and universities, and community groups.',
-    photo: { src: '/images/delicate-arch.jpg', alt: 'Nate smiling in front of Delicate Arch', focus: '35% 50%' },
+    photo: { src: '/images/slickrock-hike.jpg', alt: 'Nate hiking with trekking poles across red slickrock at sunset', focus: '50% 60%' },
   },
   {
     slug: 'how-are-you-really',
