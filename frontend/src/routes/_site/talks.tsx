@@ -4,7 +4,7 @@ import { formats, talks } from '@/site/content'
 
 export const Route = createFileRoute('/_site/talks')({
   component: Talks,
-  head: () => ({ meta: [{ title: 'Talks | Nate Landon' }] }),
+  head: () => ({ meta: [{ title: 'Talks | Nate Landon - Public Speaker' }] }),
 })
 
 function Talks() {

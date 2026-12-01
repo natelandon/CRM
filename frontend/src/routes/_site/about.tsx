@@ -4,7 +4,7 @@ import { story } from '@/site/content'
 
 export const Route = createFileRoute('/_site/about')({
   component: About,
-  head: () => ({ meta: [{ title: "Nate's story | Nate Landon" }] }),
+  head: () => ({ meta: [{ title: "Nate's story | Nate Landon - Public Speaker" }] }),
 })
 
 // Photos placed next to specific chapters of the story. `wide` photos run full width under

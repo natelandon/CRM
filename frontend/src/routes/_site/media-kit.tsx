@@ -4,7 +4,7 @@ import { bios, introScript, mediaPhotos, techNeeds } from '@/site/content'
 
 export const Route = createFileRoute('/_site/media-kit')({
   component: MediaKit,
-  head: () => ({ meta: [{ title: 'Media kit | Nate Landon' }] }),
+  head: () => ({ meta: [{ title: 'Media kit | Nate Landon - Public Speaker' }] }),
 })
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {

@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 export const Route = createFileRoute('/_site/contact')({
   component: ContactPage,
-  head: () => ({ meta: [{ title: 'Book Nate | Nate Landon' }] }),
+  head: () => ({ meta: [{ title: 'Book Nate | Nate Landon - Public Speaker' }] }),
 })
 
 function ContactPage() {
