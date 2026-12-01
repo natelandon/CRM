@@ -32,6 +32,9 @@ function AdminLayout() {
           <Link to="/admin/leads" className={navLinkClass}>
             Leads
           </Link>
+          <Link to="/admin/events" className={navLinkClass}>
+            Events
+          </Link>
           <Link to="/admin/contacts" className={navLinkClass}>
             Contacts
           </Link>

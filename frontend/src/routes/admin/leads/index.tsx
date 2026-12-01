@@ -1,5 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { LEAD_STAGES, useLeadsQuery, useUpdateLeadStageMutation, type Lead, type LeadStage } from '@/api/leads'
+import { useConvertLeadMutation } from '@/api/events'
+import { Button } from '@/components/ui/button'
+import { errorMessage } from '@/lib/errors'
 import {
   Select,
   SelectContent,
@@ -24,8 +27,10 @@ const stageLabels: Record<LeadStage, string> = {
 const stageItems = Object.fromEntries(LEAD_STAGES.map((s) => [s, stageLabels[s]]))
 
 function LeadsPipeline() {
+  const router = useRouter()
   const { data: leads, isPending } = useLeadsQuery()
   const updateStage = useUpdateLeadStageMutation()
+  const convertLead = useConvertLeadMutation()
 
   if (isPending) return <p className="text-muted-foreground">Loading…</p>
 
@@ -37,6 +42,11 @@ function LeadsPipeline() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Leads pipeline</h1>
+      {convertLead.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(convertLead.error)}
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {LEAD_STAGES.map((stage) => (
           <div key={stage} className="flex flex-col gap-2">
@@ -69,6 +79,22 @@ function LeadsPipeline() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {stage !== 'Booked' && stage !== 'Lost' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={convertLead.isPending}
+                      onClick={() =>
+                        convertLead.mutate(lead.id, {
+                          onSuccess: (ev) =>
+                            ev &&
+                            router.navigate({ to: '/admin/events/$eventId', params: { eventId: ev.id } }),
+                        })
+                      }
+                    >
+                      Convert to event
+                    </Button>
+                  )}
                 </div>
               ))}
               {byStage.get(stage)?.length === 0 && (

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SpeakerSite.Data;
 using SpeakerSite.Domain;
+using SpeakerSite.Features.Events;
 
 namespace SpeakerSite.Features.Leads;
 
@@ -69,6 +70,46 @@ public static class LeadsEndpoints
             return Results.NoContent();
         })
         .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id:guid}/convert", async (Guid id, AppDbContext db) =>
+        {
+            var lead = await db.Leads.Include(l => l.Contact).ThenInclude(c => c!.Organization)
+                .FirstOrDefaultAsync(l => l.Id == id);
+            if (lead is null) return Results.NotFound();
+
+            // Idempotent: a double-click or retry returns the event already created for this lead.
+            var existing = await db.Events.Include(e => e.Contact).Include(e => e.Organization)
+                .FirstOrDefaultAsync(e => e.LeadId == id);
+            if (existing is not null) return Results.Ok(EventsEndpoints.ToDto(existing));
+
+            var now = DateTimeOffset.UtcNow;
+            var ev = new Event
+            {
+                Id = Guid.NewGuid(),
+                LeadId = lead.Id,
+                ContactId = lead.ContactId,
+                OrganizationId = lead.Contact!.OrganizationId,
+                Title = $"{lead.Contact.FirstName} {lead.Contact.LastName} — Speaking Engagement",
+                EventDate = lead.EventDateRequested,
+                Location = lead.EventLocation,
+                Fee = lead.Budget,
+                Status = EventStatus.Tentative,
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+            db.Events.Add(ev);
+
+            lead.Stage = LeadStage.Booked;
+            lead.UpdatedAt = now;
+
+            await db.SaveChangesAsync();
+            ev.Contact = lead.Contact;
+            ev.Organization = lead.Contact.Organization;
+            return Results.Created($"/api/events/{ev.Id}", EventsEndpoints.ToDto(ev));
+        })
+        .Produces<EventDto>(StatusCodes.Status201Created)
+        .Produces<EventDto>()
         .Produces(StatusCodes.Status404NotFound);
 
         return group;
