@@ -27,3 +27,6 @@ pgdata/
 # TanStack Router plugin scratch files
 frontend/.tanstack/
 .neon
+
+# Local Claude Code config
+.claude/
