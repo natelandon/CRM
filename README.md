@@ -10,7 +10,7 @@ The CRM also has optional fields for fair-market-value notes and CMS Open Paymen
 
 | Layer | Choices |
 |---|---|
-| **API** | .NET 9 minimal APIs, organized by feature (`Features/<Area>/…Endpoints.cs`) |
+| **API** | .NET 11 minimal APIs, organized by feature (`Features/<Area>/…Endpoints.cs`) |
 | **Data** | PostgreSQL 16 · Entity Framework Core 9 (Npgsql) · code-first migrations |
 | **Auth** | ASP.NET Core Identity with cookie auth (`SameSite=Strict`) and an `AdminOnly` policy |
 | **Frontend** | React 19 · TypeScript · Vite · TanStack Router (file-based) · TanStack Query |
@@ -92,7 +92,7 @@ erDiagram
 
 ## Running locally
 
-**Prerequisites:** .NET 9 SDK, Node 22+, Docker.
+**Prerequisites:** .NET 11 SDK, Node 22+, Docker.
 
 ```bash
 # 1. Start Postgres (port 5433) and Mailpit (UI on http://localhost:8025)
@@ -171,7 +171,7 @@ cd cloudflare && npm run deploy
 ## Project layout
 
 ```
-SpeakerSite/            .NET 9 API
+SpeakerSite/            .NET 11 API
   Domain/               Entity models
   Data/                 Database context, seed data, migrations
   Features/<Area>/      Endpoints, data-transfer records and rules for each area
