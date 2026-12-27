@@ -91,8 +91,11 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
 
-    if (url.hostname === 'www.natelandon.com') {
+    // One address for the site: https://natelandon.com.
+    const isWww = url.hostname === 'www.natelandon.com'
+    if (isWww || (url.hostname === 'natelandon.com' && url.protocol === 'http:')) {
       url.hostname = 'natelandon.com'
+      url.protocol = 'https:'
       return Response.redirect(url.toString(), 301)
     }
 
@@ -103,6 +106,14 @@ export default {
         console.error('API unavailable', err)
         return Response.json({ title: 'The service is starting up. Please try again in a moment.' }, { status: 503 })
       }
+    }
+
+    // Admin pages render in the browser from an empty page, and stay out of search results.
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/') || url.pathname === '/app-shell') {
+      const shell = await env.ASSETS.fetch(new Request(new URL('/app-shell', url), request))
+      const response = new Response(shell.body, shell)
+      response.headers.set('X-Robots-Tag', 'noindex')
+      return response
     }
 
     return env.ASSETS.fetch(request)

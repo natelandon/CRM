@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BookCta } from '@/components/site/book-cta'
+import { Photo } from '@/components/site/photo'
 import { formats, pastTalks, pastTalksIntro, talks } from '@/site/content'
+import { pageHead, pages } from '@/site/seo'
 
 export const Route = createFileRoute('/_site/talks')({
   component: Talks,
-  head: () => ({ meta: [{ title: 'Talks | Nate Landon - Public Speaker' }] }),
+  head: () => pageHead(pages.talks),
 })
 
 function Talks() {
@@ -19,12 +21,15 @@ function Talks() {
       </div>
 
       <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-24 px-6">
-        {talks.map((talk) => (
+        {talks.map((talk, i) => (
           <article key={talk.slug} id={talk.slug} aria-labelledby={`${talk.slug}-title`} className="scroll-mt-8">
-            <img
+            <Photo
               src={talk.photo.src}
               alt={talk.photo.alt}
-              loading="lazy"
+              // The first photo is on screen when the page opens, so it loads right away.
+              loading={i === 0 ? undefined : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : undefined}
+              sizes="(min-width: 72rem) 69rem, 100vw"
               style={{ objectPosition: talk.photo.focus }}
               className="aspect-[4/3] w-full rounded-xl object-cover md:aspect-[16/9]"
             />

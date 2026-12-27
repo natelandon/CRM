@@ -4,6 +4,7 @@ import { meQueryOptions, useLogoutMutation } from '@/api/auth'
 import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/admin')({
+  head: () => ({ meta: [{ title: 'Admin | Nate Landon' }] }),
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.fetchQuery(meQueryOptions)
     if (!me) {

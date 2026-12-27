@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 
 export const Route = createFileRoute('/admin_/login')({
   component: LoginPage,
+  head: () => ({ meta: [{ title: 'Admin login | Nate Landon' }] }),
 })
 
 function LoginPage() {

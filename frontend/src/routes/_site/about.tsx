@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BookCta } from '@/components/site/book-cta'
+import { Photo } from '@/components/site/photo'
 import { story } from '@/site/content'
+import { pageHead, pages } from '@/site/seo'
 
 export const Route = createFileRoute('/_site/about')({
   component: About,
-  head: () => ({ meta: [{ title: "My story | Nate Landon - Public Speaker" }] }),
+  head: () => pageHead(pages.about),
 })
 
 // Photos placed next to specific chapters of the story. `wide` photos run full width under
@@ -27,9 +29,10 @@ function About() {
         <h1 className="max-w-3xl text-[clamp(2.4rem,5.5vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
           I wanted to be a park ranger from the time I was six. At 24, I almost didn&apos;t live to try.
         </h1>
-        <img
+        <Photo
           src="/images/headshot-relaxed.jpg"
           alt="Nate today, smiling in a patterned shirt"
+          sizes="22rem"
           className="aspect-[4/5] w-full max-w-xs rounded-xl object-cover object-[50%_30%]"
         />
       </div>
@@ -50,13 +53,20 @@ function About() {
                   <p>{m.body}</p>
                 </div>
                 {photo && !photo.wide && (
-                  <img src={photo.src} alt={photo.alt} loading="lazy" className="w-full max-w-xs rounded-xl object-cover" />
-                )}
-                {photo?.wide && (
-                  <img
+                  <Photo
                     src={photo.src}
                     alt={photo.alt}
                     loading="lazy"
+                    sizes="20rem"
+                    className="w-full max-w-xs rounded-xl object-cover"
+                  />
+                )}
+                {photo?.wide && (
+                  <Photo
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    sizes="(min-width: 72rem) 58rem, 100vw"
                     className="mt-10 aspect-[16/9] w-full rounded-xl object-cover"
                   />
                 )}

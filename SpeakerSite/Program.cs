@@ -159,7 +159,8 @@ if (Directory.Exists(Path.Combine(app.Environment.ContentRootPath, "wwwroot")))
 {
     app.UseDefaultFiles();
     app.UseStaticFiles();
-    app.MapFallbackToFile("index.html");
+    // index.html is the prerendered home page; app-shell.html is the empty page for other routes.
+    app.MapFallbackToFile("app-shell.html");
 }
 
 app.Run();

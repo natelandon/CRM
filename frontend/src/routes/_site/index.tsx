@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { BookCta } from '@/components/site/book-cta'
+import { Photo } from '@/components/site/photo'
 import { formats, hero, talks } from '@/site/content'
+import { pageHead, pages } from '@/site/seo'
 
 export const Route = createFileRoute('/_site/')({
   component: Home,
-  head: () => ({ meta: [{ title: 'Nate Landon - Public Speaker' }] }),
+  head: () => pageHead(pages.home),
 })
 
 function Home() {
@@ -15,7 +17,8 @@ function Home() {
           <h1 className="text-balance text-[clamp(2.6rem,6.2vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
             {hero.lines.map((line) => (
               <span key={line} className="hero-line block">
-                {line}
+                {/* The space keeps the lines apart where the text is read without styling (search engines). */}
+                {line}{' '}
               </span>
             ))}
           </h1>
@@ -32,10 +35,11 @@ function Home() {
             </Link>
           </div>
         </div>
-        <img
+        <Photo
           src="/images/ranger.jpg"
           alt="Nate smiling in his National Park Service ranger uniform and flat hat, beside a marsh"
           className="aspect-[4/5] w-full rounded-xl object-cover object-[46%_40%] md:aspect-auto md:h-[min(78svh,42rem)]"
+          sizes="(min-width: 48rem) 42rem, 125vw"
           fetchPriority="high"
         />
       </section>
@@ -67,10 +71,11 @@ function Home() {
         <div className="mt-10 flex flex-col gap-16">
           {talks.map((talk, i) => (
             <article key={talk.slug} className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-              <img
+              <Photo
                 src={talk.photo.src}
                 alt={talk.photo.alt}
                 loading="lazy"
+                sizes="(min-width: 72rem) 33rem, (min-width: 48rem) 50vw, 100vw"
                 style={{ objectPosition: talk.photo.focus }}
                 className={`aspect-[4/3] w-full rounded-xl object-cover ${i % 2 === 1 ? 'md:order-2' : ''}`}
               />

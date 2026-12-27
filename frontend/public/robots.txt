@@ -1,5 +1,5 @@
+# /admin isn't blocked here on purpose: crawlers must be able to load it to see its "noindex" header.
 User-agent: *
-Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://natelandon.com/sitemap.xml

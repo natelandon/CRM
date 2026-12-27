@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useHydrated } from '@tanstack/react-router'
 import { useSubmitInquiryMutation } from '@/api/public'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { pageHead, pages } from '@/site/seo'
 
 export const Route = createFileRoute('/_site/contact')({
   component: ContactPage,
-  head: () => ({ meta: [{ title: 'Book me | Nate Landon - Public Speaker' }] }),
+  head: () => pageHead(pages.contact),
 })
 
 function ContactPage() {
@@ -25,6 +26,9 @@ function ContactPage() {
   const [website, setWebsite] = useState('')
 
   const submitInquiry = useSubmitInquiryMutation()
+  // The page shows before its code has loaded. Text typed before then would be lost, so the form
+  // can't be used until it's ready.
+  const ready = useHydrated()
 
   if (submitInquiry.isSuccess) {
     return (
@@ -51,6 +55,7 @@ function ContactPage() {
       </div>
       <form
         className="flex w-full flex-col gap-4"
+        inert={!ready}
         onSubmit={(e) => {
           e.preventDefault()
           submitInquiry.mutate({

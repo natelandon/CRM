@@ -145,6 +145,8 @@ docker build -t speakersite .           # production image: API + built frontend
 ## Deploying (natelandon.com on Cloudflare)
 
 - **Website:** the React app is served as static assets by a Cloudflare Worker (`cloudflare/`).
+- **Search engines:** `npm run build` writes each public page as finished HTML (`frontend/scripts/prerender.mjs`). Titles, descriptions and structured data are in `frontend/src/site/seo.ts`. For a new public page, add it there and to `frontend/public/sitemap.xml`; when a page's content changes, update its `lastmod`.
+- **Photos:** after adding a JPG to `frontend/public/images`, run `node scripts/make-images.mjs` in `frontend/` to make the smaller copies.
 - **API:** requests to `/api/*` go to the .NET API, which runs as a Cloudflare Container built from `SpeakerSite/Dockerfile.api` (API only, `basic` instance, sleeps after 15 idle minutes).
 - **Database:** Postgres on Neon (`neon.ts`; `neon env pull` writes `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to `.env.local`). The app uses the pooled URL for traffic and the direct URL for the migrations it runs on startup (`Database:MigrateOnStartup`).
 - **Logins:** keys are stored in the database, so restarts don't sign anyone out.
@@ -160,6 +162,12 @@ npx wrangler secret put DATABASE_URL_UNPOOLED  # Neon direct URL, for migrations
 npx wrangler secret put ADMIN_EMAIL
 npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put ANTHROPIC_API_KEY   # optional: AI-tailored contract drafts
+```
+
+Try the built website locally, through the Worker but without the API:
+
+```bash
+cd cloudflare && npm run build:frontend && npx wrangler dev --host localhost --enable-containers=false
 ```
 
 Deploy (Docker must be running):

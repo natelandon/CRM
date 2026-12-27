@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { CopyButton } from '@/components/site/copy-button'
+import { Photo } from '@/components/site/photo'
 import { bios, introScript, mediaPhotos, techNeeds } from '@/site/content'
+import { pageHead, pages } from '@/site/seo'
 
 export const Route = createFileRoute('/_site/media-kit')({
   component: MediaKit,
-  head: () => ({ meta: [{ title: 'Media kit | Nate Landon - Public Speaker' }] }),
+  head: () => pageHead(pages.mediaKit),
 })
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -62,10 +64,11 @@ function MediaKit() {
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {mediaPhotos.map((photo) => (
               <li key={photo.src}>
-                <img
+                <Photo
                   src={photo.src}
                   alt={photo.alt}
                   loading="lazy"
+                  sizes="(min-width: 64rem) 23rem, (min-width: 40rem) 67vw, 133vw"
                   className="aspect-square w-full rounded-xl object-cover object-[50%_25%]"
                 />
                 <div className="mt-3 flex items-center justify-between gap-4">
