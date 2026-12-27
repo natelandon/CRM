@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 export const Route = createFileRoute('/_site/contact')({
   component: ContactPage,
-  head: () => ({ meta: [{ title: 'Book Nate | Nate Landon - Public Speaker' }] }),
+  head: () => ({ meta: [{ title: 'Book me | Nate Landon - Public Speaker' }] }),
 })
 
 function ContactPage() {
@@ -30,7 +30,7 @@ function ContactPage() {
     return (
       <div role="status" className="mx-auto max-w-2xl px-6 pt-24">
         <h1 className="text-4xl font-extrabold tracking-tight">Your inquiry is in.</h1>
-        <p className="mt-4 text-stone">Nate will reply by email with his availability and a quote.</p>
+        <p className="mt-4 text-stone">I&apos;ll reply by email with my availability and a quote.</p>
       </div>
     )
   }
@@ -38,14 +38,14 @@ function ContactPage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-6 pt-16 md:grid-cols-[1fr_1.1fr]">
       <div>
-        <h1 className="text-[clamp(2.4rem,5.5vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Book Nate</h1>
+        <h1 className="text-[clamp(2.4rem,5.5vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Book me</h1>
         <div className="mt-6 flex max-w-md flex-col gap-4 text-stone">
           <p>
-            Tell Nate about your event: who&apos;s in the audience, the date, and whether it&apos;s in person or
+            Tell me about your event: who&apos;s in the audience, the date, and whether it&apos;s in person or
             virtual.
           </p>
           <p>
-            Fees depend on the format, length and travel. Nate will reply by email with his availability and a quote.
+            My fee depends on the format, length and travel. I&apos;ll reply by email with my availability and a quote.
           </p>
         </div>
       </div>

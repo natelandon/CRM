@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BookCta } from '@/components/site/book-cta'
-import { formats, pastTalks, talks } from '@/site/content'
+import { formats, pastTalks, pastTalksIntro, talks } from '@/site/content'
 
 export const Route = createFileRoute('/_site/talks')({
   component: Talks,
@@ -13,8 +13,8 @@ function Talks() {
       <div className="mx-auto max-w-6xl px-6 pt-16">
         <h1 className="text-[clamp(2.4rem,5.5vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Talks</h1>
         <p className="mt-5 max-w-2xl text-stone">
-          Three talks, all drawn from Nate&apos;s own recovery. Each can be a keynote, a longer workshop, or delivered
-          virtually, and is tailored to your audience.
+          I give three talks, all drawn from my own recovery. Each can be a keynote or a longer workshop, in person or
+          virtual, and I tailor every one to your audience.
         </p>
       </div>
 
@@ -76,7 +76,8 @@ function Talks() {
         <h2 id="past-talks-heading" className="text-2xl font-bold tracking-tight">
           Past talks
         </h2>
-        <ul className="mt-6 grid gap-8 sm:grid-cols-2">
+        <p className="mt-3 max-w-2xl text-stone">{pastTalksIntro}</p>
+        <ul className="mt-6 grid gap-8 sm:grid-cols-3">
           {pastTalks.map((t) => (
             <li key={t.event} className="border-t-2 border-ink pt-4">
               <p className="font-semibold">{t.event}</p>

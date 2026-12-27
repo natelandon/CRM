@@ -23,8 +23,8 @@ function MediaKit() {
     <div className="mx-auto max-w-6xl px-6 pt-16">
       <h1 className="text-[clamp(2.4rem,5.5vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Media kit</h1>
       <p className="mt-5 max-w-2xl text-stone">
-        Everything you need to promote and introduce Nate at your event. Bios and the introduction can be copied as
-        they are.
+        Everything you need to promote and introduce me at your event. You can copy the bios and the introduction
+        as they are.
       </p>
 
       <div className="mt-16 flex flex-col gap-16">
@@ -49,7 +49,7 @@ function MediaKit() {
 
         <Section id="intro" title="Introduction">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-[0.95rem] text-stone">For the host to read before Nate walks on. About 45 seconds.</p>
+            <p className="text-[0.95rem] text-stone">For the host to read before I walk on. About 45 seconds.</p>
             <CopyButton text={introScript} label="Copy introduction" />
           </div>
           <blockquote className="mt-5 max-w-[66ch] border-l-4 border-spruce pl-6 text-xl leading-relaxed">

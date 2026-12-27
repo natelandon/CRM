@@ -17,7 +17,7 @@ function SiteLayout() {
       >
         Skip to content
       </a>
-      {/* Phones: name and "Book Nate" on one row, page links on the row below.
+      {/* Phones: name and "Book me" on one row, page links on the row below.
           Wider screens: one row, with the page links before the button. */}
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5">
         <Link to="/" className="text-lg font-bold tracking-tight text-ink">
@@ -41,7 +41,7 @@ function SiteLayout() {
           to="/contact"
           className="rounded-md bg-spruce px-4 py-2 text-[0.95rem] font-semibold text-white transition-colors hover:bg-spruce-deep"
         >
-          Book Nate
+          Book me
         </Link>
       </header>
 

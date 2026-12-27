@@ -25,7 +25,7 @@ function Home() {
               to="/contact"
               className="rounded-md bg-spruce px-6 py-3 font-semibold text-white transition-colors hover:bg-spruce-deep"
             >
-              Book Nate
+              Book me
             </Link>
             <Link to="/talks" className="font-semibold text-spruce underline-offset-4 hover:underline">
               See the talks
@@ -42,20 +42,20 @@ function Home() {
 
       <section aria-labelledby="intro-heading" className="mx-auto mt-24 grid max-w-6xl gap-10 px-6 md:grid-cols-[1.1fr_1fr]">
         <h2 id="intro-heading" className="text-3xl font-bold leading-tight tracking-tight sm:text-[2.6rem]">
-          A ranger&apos;s story about rebuilding a life you didn&apos;t plan.
+          How I rebuilt a life I didn&apos;t plan.
         </h2>
         <div className="flex flex-col gap-5 text-stone">
           <p>
-            At 24, a sudden illness put Nate in a coma for nine days. He woke up to amputations, kidney failure and a
-            long fight with depression. Four years later he was wearing the flat hat as a National Park Ranger, and
-            later worked in Yellowstone.
+            At 24, a sudden illness put me in a coma for nine days. I woke up to amputations, kidney failure and a
+            long fight with depression. Four years later I was wearing the flat hat as a National Park Ranger, and
+            I later worked in Yellowstone.
           </p>
           <p>
-            He speaks with honesty and humor about recovery, about the people who helped, and about what it means to
+            I speak with honesty and humor about recovery, about the people who helped me, and about what it means to
             really ask someone how they are.
           </p>
           <Link to="/about" className="self-start font-semibold text-spruce underline-offset-4 hover:underline">
-            Read Nate&apos;s story
+            Read my story
           </Link>
         </div>
       </section>

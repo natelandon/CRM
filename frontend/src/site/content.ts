@@ -1,10 +1,12 @@
 // All public-site copy lives here so it can be edited without touching layout code.
 // Rules for this site: talks are unbranded. Never name a vaccine company, brand or product, and
 // never present Nate as speaking for one.
+// Voice: Nate speaks for himself ("I") everywhere on the site. The exceptions are the bios and the
+// host's introduction, which other people copy or read aloud, plus search descriptions and alt text.
 
 export const site = {
   name: 'Nate Landon',
-  basedIn: 'Based in Dallas, Texas. Speaking in person across the US and virtually.',
+  basedIn: "I'm based in Dallas, Texas, and I speak in person across the US and virtually.",
 }
 
 export type Hero = { lines: string[]; subline: string }
@@ -125,7 +127,11 @@ export type PastTalk = { event: string; detail?: string }
 export const pastTalks: PastTalk[] = [
   { event: 'Wyoming Immunization Conference', detail: '2025' },
   { event: "Sierra's Race Against Meningitis", detail: '2025' },
+  { event: 'Brigham City Museum', detail: '“The Bison of Yellowstone,” 2014' },
 ]
+
+export const pastTalksIntro =
+  "As a National Park Ranger, I wrote and gave hundreds of talks for park visitors. I've also spoken at:"
 
 export type Milestone = { year: string; title: string; body: string }
 

@@ -9,14 +9,14 @@ export function BookCta() {
             Planning an event?
           </h2>
           <p className="mt-3 text-white/85">
-            Tell Nate about your audience, date and format, and he&apos;ll reply with availability and a quote.
+            Tell me about your audience, date and format, and I&apos;ll reply with my availability and a quote.
           </p>
         </div>
         <Link
           to="/contact"
           className="self-start rounded-md bg-white px-6 py-3 font-semibold text-spruce transition-colors hover:bg-lichen md:self-auto"
         >
-          Book Nate
+          Book me
         </Link>
       </div>
     </section>
