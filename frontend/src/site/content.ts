@@ -1,7 +1,6 @@
 // All public-site copy lives here so it can be edited without touching layout code.
 // Rules for this site: talks are unbranded. Never name a vaccine company, brand or product, and
-// never present Nate as speaking for one. (He may give unbranded talks, including on
-// prevention, and must never speak for any vaccine company other than GSK.)
+// never present Nate as speaking for one.
 
 export const site = {
   name: 'Nate Landon',
@@ -118,6 +117,14 @@ export const formats = [
   { name: 'Keynote', detail: '45 to 60 minutes, with time for questions.' },
   { name: 'Breakout or workshop', detail: '60 to 90 minutes, with discussion built in.' },
   { name: 'Virtual', detail: 'Live on your platform, either format.' },
+]
+
+export type PastTalk = { event: string; detail?: string }
+
+// Independent talks only. `detail` is optional: year, talk or topic, and format, e.g. '2024, virtual'.
+export const pastTalks: PastTalk[] = [
+  { event: 'Wyoming Immunization Conference', detail: '2025' },
+  { event: "Sierra's Race Against Meningitis", detail: '2025' },
 ]
 
 export type Milestone = { year: string; title: string; body: string }
