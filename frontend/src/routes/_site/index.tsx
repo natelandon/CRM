@@ -12,7 +12,7 @@ function Home() {
     <>
       <section aria-label="Introduction" className="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-6 md:grid-cols-[1.1fr_1fr] md:gap-14 md:pt-10">
         <div className="md:py-10">
-          <h1 className="text-[clamp(2.6rem,6.2vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
+          <h1 className="text-balance text-[clamp(2.6rem,6.2vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
             {hero.lines.map((line) => (
               <span key={line} className="hero-line block">
                 {line}

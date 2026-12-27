@@ -12,13 +12,13 @@ export type Hero = { lines: string[]; subline: string }
 
 // Home page headline. To switch, replace `hero` with one of `heroAlternatives` below.
 export const hero: Hero = {
-  lines: ['Wall Arch fell.', 'I lost my leg.', "We're both still here."],
+  lines: ['I wanted to be a park ranger.', 'At 24, I lost my leg.', 'At 28, I got the flat hat.'],
   subline: 'Former park ranger. Speaker on resilience and mental health.',
 }
 
 // Other headlines considered (December 2026), kept in case Nate wants to change it.
 export const heroAlternatives: Record<string, Hero> = {
-  // The original version.
+  // The original version. Retired: it reads as if the arch falling cost Nate his leg.
   original: {
     lines: ['Wall Arch fell.', 'I lost my leg.', 'The park and I are still here.'],
     subline: 'Nate Landon is a former National Park Ranger who speaks about resilience and mental health.',
